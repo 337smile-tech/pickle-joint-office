@@ -940,6 +940,8 @@ body.locked main,body.locked .tabs,body.locked .foot{visibility:hidden}
         <div class="chips" role="group" aria-label="순둥이 피클의 현재 상태">
           <button class="chip" data-set-status="sundungi" data-status="work">💻 열일 중</button>
           <button class="chip" data-set-status="sundungi" data-status="read">📚 독서 중</button>
+          <button class="chip" data-set-status="sundungi" data-status="school">🏫 학교 수업 중</button>
+          <button class="chip" data-set-status="sundungi" data-status="culture">🎨 문화센터 수업 중</button>
           <button class="chip" data-set-status="sundungi" data-status="rest">🍵 쉬는 시간</button>
           <button class="chip is-on" data-set-status="sundungi" data-status="play">✨ 놀이 중</button>
         </div>
@@ -1173,10 +1175,12 @@ const AUTHORS = {
 };
 
 const STATUSES = {
-  work: { emoji: '💻', label: '열일 중' },
-  read: { emoji: '📚', label: '독서 중' },
-  rest: { emoji: '🍵', label: '쉬는 시간' },
-  play: { emoji: '✨', label: '놀이 중' }
+  work: { emoji: '💻', label: '열일 중', say: '이제 💻 열일 중! 같이 힘내요' },
+  read: { emoji: '📚', label: '독서 중', say: '이제 📚 독서 중 할게요' },
+  school: { emoji: '🏫', label: '학교 수업 중', say: '이제 🏫 학교 수업 중이에요! 끝나면 바로 올게요' },
+  culture: { emoji: '🎨', label: '문화센터 수업 중', say: '이제 🎨 문화센터 수업 중! 신나요' },
+  rest: { emoji: '🍵', label: '쉬는 시간', say: '이제 🍵 쉬는 시간 할게요' },
+  play: { emoji: '✨', label: '놀이 중', say: '이제 ✨ 놀이 중 할게요' }
 };
 
 const WHO = { chacha: '차차', sundungi: '순둥이 피클' };
@@ -1191,6 +1195,8 @@ const LINES = {
   sundungi: {
     work: ['열심히 일하는 중이에요! 💻', '오늘 미션 확인했어요 ⭐', '쪽지 쓰는 중! 잠시만요 ✍️'],
     read: ['책 읽는 중이에요 📚', '이 이야기 진짜 재밌어요! 📖', '다음 장이 궁금해요… 🌿'],
+    school: ['학교 수업 듣는 중이에요! 🏫', '선생님 말씀 열심히 듣고 올게요 ✏️', '수업 끝나면 바로 달려갈게요! 🏃'],
+    culture: ['문화센터 수업 중! 신나요 🎨', '오늘은 만들기하는 날이에요 🖌️', '수업 끝나면 작품 보여 드릴게요 ✨'],
     rest: ['물 한 잔 마실 시간 🍵', '잠깐 눈 붙이고 올게요 😴', '쉬는 시간! 스트레칭 🧘'],
     play: ['같이 놀아요! ✨', '별 하나 더 붙였어요 ⭐', '주인님, 오늘 최고예요! 🥒']
   }
@@ -1887,7 +1893,7 @@ function bind() {
       const st = b.dataset.status;
       write('setStatus', { who: who, status: st });
       const meta = STATUSES[st];
-      say(who, '이제 ' + meta.emoji + ' ' + meta.label + (st === 'work' ? '! 같이 힘내요' : ' 할게요'));
+      if (meta) say(who, meta.say || ('이제 ' + meta.emoji + ' ' + meta.label + ' 할게요'));
     });
   });
 

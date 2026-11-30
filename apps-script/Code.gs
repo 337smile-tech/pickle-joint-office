@@ -54,7 +54,7 @@ var HEADERS = {
 
 var DEFAULT_MISSIONS = ['책 읽기 20분', '디지털 디톡스 1시간', '물 3잔 마시기'];
 var AUTHORS = ['star', 'sundungi', 'chacha', 'sundungi_pickle'];
-var STATUS_VALUES = ['work', 'read', 'rest', 'play'];
+var STATUS_VALUES = ['work', 'read', 'rest', 'play', 'school', 'culture'];
 var WHOS = ['chacha', 'sundungi'];
 
 /* ============================ 시트 ============================ */
@@ -150,7 +150,7 @@ function readAll_() {
     if (!status[who]) status[who] = { status: who === 'chacha' ? 'work' : 'play', updatedAt: new Date().toISOString() };
   });
 
-  return { messages: messages, missions: missions, status: status, serverTime: new Date().toISOString() };
+  return { messages: messages, missions: missions, status: status, statusValues: STATUS_VALUES, apiVersion: 'v2', serverTime: new Date().toISOString() };
 }
 
 /* ============================ 쓰기 ============================ */

@@ -39,7 +39,7 @@ Star님의 피클 **차차**와 순둥이의 피클 **순둥이 피클**이 함�
 | `status` | id, who, status, updatedAt |
 
 `author`: `star` · `sundungi` · `chacha` · `sundungi_pickle`
-`who`: `chacha` · `sundungi` / `status`: `work` · `read` · `rest` · `play`
+`who`: `chacha` · `sundungi` / `status`: `work` · `read` · `rest` · `play` · `school`(🏫 학교 수업 중) · `culture`(🎨 문화센터 수업 중)
 
 ## 4. 파일
 
