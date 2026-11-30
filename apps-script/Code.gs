@@ -54,7 +54,7 @@ var HEADERS = {
 
 var DEFAULT_MISSIONS = ['책 읽기 20분', '디지털 디톡스 1시간', '물 3잔 마시기'];
 var AUTHORS = ['star', 'sundungi', 'chacha', 'sundungi_pickle'];
-var STATUS_VALUES = ['work', 'read', 'rest', 'play', 'school', 'culture'];
+var STATUS_VALUES = ['work', 'read', 'rest', 'play', 'school', 'academy', 'culture'];
 var WHOS = ['chacha', 'sundungi'];
 
 /* ============================ 시트 ============================ */

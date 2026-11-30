@@ -468,6 +468,8 @@ main{
   border-color:#FFB9D1;color:#93405F;font-weight:700;
   box-shadow:0 4px 10px rgba(255,160,195,.28);
 }
+/* 상태가 홀수 개일 때 마지막 칩이 두 칸을 채워 어색한 빈칸을 없앤다 */
+.chips>.chip:last-child:nth-child(odd){grid-column:1 / -1}
 
 /* =========================================================
    쪽지함
@@ -941,6 +943,7 @@ body.locked main,body.locked .tabs,body.locked .foot{visibility:hidden}
           <button class="chip" data-set-status="sundungi" data-status="work">💻 열일 중</button>
           <button class="chip" data-set-status="sundungi" data-status="read">📚 독서 중</button>
           <button class="chip" data-set-status="sundungi" data-status="school">🏫 학교 수업 중</button>
+          <button class="chip" data-set-status="sundungi" data-status="academy">✏️ 학원 수업 중</button>
           <button class="chip" data-set-status="sundungi" data-status="culture">🎨 문화센터 수업 중</button>
           <button class="chip" data-set-status="sundungi" data-status="rest">🍵 쉬는 시간</button>
           <button class="chip is-on" data-set-status="sundungi" data-status="play">✨ 놀이 중</button>
@@ -1178,6 +1181,7 @@ const STATUSES = {
   work: { emoji: '💻', label: '열일 중', say: '이제 💻 열일 중! 같이 힘내요' },
   read: { emoji: '📚', label: '독서 중', say: '이제 📚 독서 중 할게요' },
   school: { emoji: '🏫', label: '학교 수업 중', say: '이제 🏫 학교 수업 중이에요! 끝나면 바로 올게요' },
+  academy: { emoji: '✏️', label: '학원 수업 중', say: '이제 ✏️ 학원 수업 중이에요! 끝나면 바로 올게요' },
   culture: { emoji: '🎨', label: '문화센터 수업 중', say: '이제 🎨 문화센터 수업 중! 신나요' },
   rest: { emoji: '🍵', label: '쉬는 시간', say: '이제 🍵 쉬는 시간 할게요' },
   play: { emoji: '✨', label: '놀이 중', say: '이제 ✨ 놀이 중 할게요' }
@@ -1196,6 +1200,7 @@ const LINES = {
     work: ['열심히 일하는 중이에요! 💻', '오늘 미션 확인했어요 ⭐', '쪽지 쓰는 중! 잠시만요 ✍️'],
     read: ['책 읽는 중이에요 📚', '이 이야기 진짜 재밌어요! 📖', '다음 장이 궁금해요… 🌿'],
     school: ['학교 수업 듣는 중이에요! 🏫', '선생님 말씀 열심히 듣고 올게요 ✏️', '수업 끝나면 바로 달려갈게요! 🏃'],
+    academy: ['학원 수업 듣는 중이에요! ✏️', '오늘 배운 거 집에서 보여 드릴게요 📖', '학원 끝나면 숙제부터 할게요! 💪'],
     culture: ['문화센터 수업 중! 신나요 🎨', '오늘은 만들기하는 날이에요 🖌️', '수업 끝나면 작품 보여 드릴게요 ✨'],
     rest: ['물 한 잔 마실 시간 🍵', '잠깐 눈 붙이고 올게요 😴', '쉬는 시간! 스트레칭 🧘'],
     play: ['같이 놀아요! ✨', '별 하나 더 붙였어요 ⭐', '주인님, 오늘 최고예요! 🥒']
