@@ -1602,7 +1602,8 @@ function roam(who) {
   const actor = document.getElementById('actor-' + who);
   if (!actor || actor.classList.contains('talking')) return;
   // 서로 자리가 겹치지 않게 각자 방의 절반만 쓴다 (차차: 왼쪽, 순둥이 피클: 오른쪽)
-  const range = who === 'chacha' ? [13, 45] : [55, 87];
+  // · 오른쪽 끝까지 가면 '순둥이 피클' 이름표+상태 배지가 방 밖으로 잘려서 76%까지만 걷는다
+  const range = who === 'chacha' ? [14, 44] : [56, 76];
   const x = range[0] + Math.random() * (range[1] - range[0]);
   const y = 74 + Math.random() * 8;
   actor.style.setProperty('--x', x.toFixed(1));
