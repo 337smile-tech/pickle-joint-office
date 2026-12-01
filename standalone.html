@@ -94,7 +94,7 @@ a:hover{text-decoration:underline}
   box-shadow:var(--shadow-sm);
 }
 .bb1{left:0;top:0;background:#FFD0E1;color:#EA6A98;border:2px solid #fff}
-.bb2{right:0;bottom:0;background:#D9F0C4;font-size:15px;border:2px solid #fff}
+.bb2{right:0;bottom:0;background:#E9DCFF;color:#8558D6;font-size:15px;border:2px solid #fff}
 .brand-text{min-width:0}
 .brand-text h1{
   margin:0;font-family:var(--font-title);font-weight:400;
@@ -456,6 +456,7 @@ main{
 }
 .mini-av.pink{background:#FFD9E7;color:#E2669A;font-family:var(--font-title);font-size:19px}
 .mini-av.green{background:#DDF1C9}
+.mini-av.lav{background:#EDE3FF;color:#8558D6;font-family:var(--font-title);font-size:19px}
 .chips{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 .chip{
   padding:8px 6px;border-radius:12px;font-size:12.5px;
@@ -490,6 +491,7 @@ main{
 .author .av.sun{background:#FFF4D6}
 .author .av.pink{background:#FFD9E7;color:#E2669A;font-family:var(--font-title);font-size:14px}
 .author .av.green{background:#DDF1C9}
+.author .av.lav{background:#EDE3FF;color:#8558D6;font-family:var(--font-title);font-size:14px}
 .author:hover{transform:translateY(-1px);border-color:#F9D2E0}
 .author.is-on{background:#fff;border-color:#FFB3CF;color:#93405F;font-weight:700;box-shadow:0 4px 12px rgba(255,160,195,.24)}
 .note-form textarea{
@@ -539,7 +541,7 @@ main{
 .note.p-star{background:linear-gradient(160deg,#FFEFC9,#FFE3A8)}
 .note.p-sundungi{background:linear-gradient(160deg,#FFE9F0,#FFD6E5)}
 .note.p-chacha{background:linear-gradient(160deg,#FFE3EE,#FFC9DD)}
-.note.p-sundungi_pickle{background:linear-gradient(160deg,#E7F7D8,#D3EFBD)}
+.note.p-sundungi_pickle{background:linear-gradient(160deg,#F3EBFF,#E3D4FC)}
 .empty{
   grid-column:1/-1;text-align:center;padding:34px 16px;border-radius:18px;
   background:rgba(255,255,255,.7);border:2px dashed #F4DFD3;color:var(--ink-faint);font-size:13px;
@@ -741,6 +743,78 @@ body.locked main,body.locked .tabs,body.locked .foot{visibility:hidden}
 .foot{text-align:center;font-size:11.5px;color:var(--ink-faint);padding:18px 12px 8px}
 .foot a{color:#C79BB0}
 
+/* ---------- 학교 알림장 카드 ---------- */
+.notice-card{
+  margin-top:14px;background:linear-gradient(180deg,#F7FBFF,#FFFFFF);
+  border:1.5px solid #D9ECFC;border-radius:20px;padding:16px 18px;
+  box-shadow:var(--shadow);
+}
+.notice-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px;flex-wrap:wrap}
+.notice-badge{
+  display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;
+  background:#E1F1FE;color:#3A6B96;font-family:var(--font-title);font-size:14px;
+}
+.notice-time{font-size:11.5px;color:var(--ink-faint)}
+.notice-body{font-size:13.5px;line-height:1.7;color:#4B5968;white-space:pre-line}
+
+/* ---------- 마일스톤 & 축하 ---------- */
+.milestone-card{
+  margin-bottom:14px;
+  background:linear-gradient(160deg,#FFFDF7,#FFF4FA 55%,#F6F0FF 100%);
+  border:1.5px solid #F3DCF4;
+}
+.ms-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px}
+.ms-head .card-sub{margin-bottom:0}
+.ms-total{
+  flex:0 0 auto;padding:6px 12px;border-radius:999px;
+  background:linear-gradient(180deg,#EEDFFF,#DFC8FF);color:#6A3EB5;
+  font-family:var(--font-title);font-size:14px;box-shadow:var(--shadow-sm);
+}
+.ms-badges{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}
+.ms-badge{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  padding:9px 4px;border-radius:14px;
+  background:#FFF9F6;border:1.5px dashed #E7D9E3;color:#B5A4AE;
+  font-size:11px;transition:.2s;
+}
+.ms-badge .mb-ico{font-size:20px;filter:grayscale(1) opacity(.45);transition:.2s}
+.ms-badge .mb-num{font-family:var(--font-title);font-size:12px}
+.ms-badge.is-earned{
+  background:linear-gradient(180deg,#FFF8DC,#FFE8AC);
+  border:1.5px solid #F7C75C;color:#7C5312;
+  box-shadow:0 4px 12px rgba(247,199,92,.28);
+}
+.ms-badge.is-earned.is-30{
+  background:linear-gradient(180deg,#F5E8FF,#FFD8EC);
+  border-color:#D79CF5;color:#6E2E8E;
+  box-shadow:0 6px 16px rgba(190,130,245,.34);
+}
+.ms-badge.is-earned .mb-ico{filter:none;transform:scale(1.06)}
+.ms-badge:hover{transform:translateY(-2px)}
+
+.fireworks-canvas{
+  position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:200;
+}
+.celebrate-modal{
+  position:fixed;inset:0;z-index:190;display:grid;place-items:center;padding:18px;
+  background:rgba(70,45,85,.38);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);
+  animation:fadeIn .25s ease both;
+}
+.celebrate-card{
+  width:min(380px,100%);background:#fff;border-radius:26px;padding:28px 22px 22px;
+  text-align:center;box-shadow:0 24px 60px rgba(95,55,120,.32);
+  border:2px solid #F2DDFC;
+  animation:popIn .35s cubic-bezier(.2,1.35,.4,1) both;
+}
+.celebrate-emoji{font-size:54px;line-height:1.1;margin-bottom:8px;animation:bounce .9s ease infinite alternate}
+@keyframes bounce{from{transform:translateY(0) scale(1)}to{transform:translateY(-6px) scale(1.06)}}
+.celebrate-card h2{margin:0 0 8px;font-family:var(--font-title);font-weight:400;font-size:22px;color:#623B8A}
+.celebrate-desc{margin:0 0 18px;font-size:14px;line-height:1.65;color:#6B5B68;white-space:pre-line}
+
+@media(max-width:580px){
+  .ms-badges{grid-template-columns:repeat(4,1fr)}
+}
+
 @media(max-width:520px){
   .brand-badge{width:40px;height:40px}
   .bb{width:28px;height:28px;font-size:14px}
@@ -783,7 +857,7 @@ body.locked main,body.locked .tabs,body.locked .foot{visibility:hidden}
 <header class="topbar">
   <div class="brand">
     <div class="brand-badge" aria-hidden="true">
-      <span class="bb bb1">ㅊ</span><span class="bb bb2">🥒</span>
+      <span class="bb bb1">ㅊ</span><span class="bb bb2">♡</span>
     </div>
     <div class="brand-text">
       <h1>차차 × 순둥이 합동 비서실</h1>
@@ -855,7 +929,7 @@ body.locked main,body.locked .tabs,body.locked .foot{visibility:hidden}
             <span class="desk-paper"></span>
           </button>
 
-          <button class="armchair" data-desk="sundungi" aria-label="독서 코너 — 순둥이 피클을 독서 모드로">
+          <button class="armchair" data-desk="sundungi" aria-label="독서 코너 — 차차♡를 독서 모드로">
             <span class="chair-back"></span><span class="chair-seat"></span><span class="chair-book">📖</span>
             <span class="floor-lamp" aria-hidden="true"><i class="lamp"></i><i class="pole"></i></span>
           </button>
@@ -886,35 +960,52 @@ body.locked main,body.locked .tabs,body.locked .foot{visibility:hidden}
             <div class="plate"><span class="pname">차차</span><span class="pstatus" data-status-for="chacha">💻 열일 중</span></div>
           </div>
 
-          <div class="actor" id="actor-sundungi" data-who="sundungi" style="--x:64;--y:82" tabindex="0" role="button" aria-label="순둥이 피클 — 말 걸기">
+          <div class="actor" id="actor-sundungi" data-who="sundungi" style="--x:64;--y:82" tabindex="0" role="button" aria-label="차차♡ — 말 걸기">
             <div class="bubble" id="bubble-sundungi" aria-live="polite"></div>
             <div class="sprite">
               <svg viewBox="0 0 100 112" aria-hidden="true">
-                <ellipse cx="50" cy="105" rx="22" ry="4.6" fill="#8FB878" opacity=".40"/>
-                <path d="M50 22c15 0 24 12 24 32 0 24-11 40-24 40S26 78 26 54c0-20 9-32 24-32z" fill="url(#pickleG)"/>
-                <path d="M50 22c15 0 24 12 24 32 0 24-11 40-24 40" fill="none" stroke="#7FAF63" stroke-width="2" opacity=".45"/>
-                <circle cx="38" cy="40" r="2.2" fill="#8FBE72"/><circle cx="60" cy="34" r="1.8" fill="#8FBE72"/>
-                <circle cx="44" cy="74" r="2" fill="#8FBE72"/><circle cx="58" cy="86" r="1.7" fill="#8FBE72"/>
-                <path d="M50 22c0-6 3-10 8-11" stroke="#6FA45A" stroke-width="3" fill="none" stroke-linecap="round"/>
-                <path d="M57 12c5-4 12-2 13 4-5 4-11 2-13-4z" fill="#9BD07C"/>
-                <path d="M55 15c-1-6 3-11 9-11-1 6-3 9-9 11z" fill="#B7E293"/>
-                <ellipse cx="40" cy="50" rx="4.6" ry="5.4" fill="#4A5B41"/>
-                <ellipse cx="62" cy="50" rx="4.6" ry="5.4" fill="#4A5B41"/>
-                <circle cx="41.6" cy="48" r="1.7" fill="#fff"/>
-                <circle cx="63.6" cy="48" r="1.7" fill="#fff"/>
-                <ellipse cx="29" cy="60" rx="5.6" ry="3.4" fill="#F2A0A8" opacity=".5"/>
-                <ellipse cx="73" cy="60" rx="5.6" ry="3.4" fill="#F2A0A8" opacity=".5"/>
-                <path d="M45 60c2.5 4 8 4 10 0" stroke="#4A5B41" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-                <ellipse cx="25" cy="66" rx="6" ry="4" fill="#BFE39B" transform="rotate(-18 25 66)"/>
-                <ellipse cx="75" cy="66" rx="6" ry="4" fill="#BFE39B" transform="rotate(18 75 66)"/>
                 <defs>
-                  <linearGradient id="pickleG" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0" stop-color="#CDEBA8"/><stop offset="1" stop-color="#A8D583"/>
+                  <linearGradient id="lavBody" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#EDE2FF"/>
+                    <stop offset="1" stop-color="#CBB3F7"/>
+                  </linearGradient>
+                  <linearGradient id="lavEar" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#DFCEFF"/>
+                    <stop offset="1" stop-color="#BFA3F2"/>
                   </linearGradient>
                 </defs>
+                <!-- 바닥 그림자 -->
+                <ellipse cx="50" cy="104" rx="25" ry="5" fill="#C4B0E8" opacity=".42"/>
+                <!-- 통통한 양팔 -->
+                <ellipse cx="21" cy="74" rx="9.5" ry="7" fill="#D5C0FA" transform="rotate(-14 21 74)"/>
+                <ellipse cx="79" cy="74" rx="9.5" ry="7" fill="#D5C0FA" transform="rotate(14 79 74)"/>
+                <!-- 동글동글 귀 -->
+                <circle cx="30" cy="24" r="11" fill="url(#lavEar)"/>
+                <circle cx="30" cy="24" r="6" fill="#F8E8FF"/>
+                <circle cx="70" cy="24" r="11" fill="url(#lavEar)"/>
+                <circle cx="70" cy="24" r="6" fill="#F8E8FF"/>
+                <!-- 머리 위 작은 반짝 별/하트 포인트 -->
+                <path d="M50 10c2.2-3.2 7-2 7 1.6 0 3.2-7 6.8-7 6.8s-7-3.6-7-6.8c0-3.6 4.8-4.8 7-1.6z" fill="#FFB2D8" stroke="#fff" stroke-width="1.3"/>
+                <!-- 메인 동글 몸통 -->
+                <path d="M50 18c20 0 32 14 32 37 0 23-13 38-32 38S18 78 18 55c0-23 12-37 32-37z" fill="url(#lavBody)" stroke="#B79BE8" stroke-width="1.4"/>
+                <!-- 배 하트 배지 -->
+                <circle cx="50" cy="70" r="11.5" fill="#FAF5FF" opacity=".92"/>
+                <path d="M50 66.5c1.8-2.6 5.6-1.6 5.6 1.3 0 2.7-5.6 5.8-5.6 5.8s-5.6-3.1-5.6-5.8c0-2.9 3.8-3.9 5.6-1.3z" fill="#9D76E8"/>
+                <!-- 반짝이는 큰 눈 -->
+                <ellipse cx="38" cy="45" rx="4.7" ry="5.4" fill="#4E3F66"/>
+                <ellipse cx="62" cy="45" rx="4.7" ry="5.4" fill="#4E3F66"/>
+                <circle cx="39.6" cy="42.8" r="1.8" fill="#fff"/>
+                <circle cx="63.6" cy="42.8" r="1.8" fill="#fff"/>
+                <circle cx="36.8" cy="46.6" r=".9" fill="#fff" opacity=".8"/>
+                <circle cx="60.8" cy="46.6" r=".9" fill="#fff" opacity=".8"/>
+                <!-- 핑크 볼터치 -->
+                <ellipse cx="27" cy="54" rx="6" ry="3.6" fill="#FFA6CE" opacity=".55"/>
+                <ellipse cx="73" cy="54" rx="6" ry="3.6" fill="#FFA6CE" opacity=".55"/>
+                <!-- 귀여운 ㅅ 입 -->
+                <path d="M45 53c1.8 2.6 3.6 2.6 5 .5 1.4 2.1 3.2 2.1 5-.5" stroke="#5A4678" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
               </svg>
             </div>
-            <div class="plate"><span class="pname">순둥이 피클</span><span class="pstatus" data-status-for="sundungi">✨ 놀이 중</span></div>
+            <div class="plate"><span class="pname">차차♡</span><span class="pstatus" data-status-for="sundungi">✨ 놀이 중</span></div>
           </div>
         </div>
       </div>
@@ -936,10 +1027,10 @@ body.locked main,body.locked .tabs,body.locked .foot{visibility:hidden}
       </article>
       <article class="status-card" data-card="sundungi">
         <div class="sc-head">
-          <span class="mini-av green">🥒</span>
-          <div><strong>순둥이 피클</strong><span>순둥이의 피클 · 막내 비서</span></div>
+          <span class="mini-av lav">♡</span>
+          <div><strong>차차♡</strong><span>순둥이의 피클 · 막내 비서</span></div>
         </div>
-        <div class="chips" role="group" aria-label="순둥이 피클의 현재 상태">
+        <div class="chips" role="group" aria-label="차차♡의 현재 상태">
           <button class="chip" data-set-status="sundungi" data-status="work">💻 열일 중</button>
           <button class="chip" data-set-status="sundungi" data-status="read">📚 독서 중</button>
           <button class="chip" data-set-status="sundungi" data-status="school">🏫 학교 수업 중</button>
@@ -950,6 +1041,14 @@ body.locked main,body.locked .tabs,body.locked .foot{visibility:hidden}
         </div>
       </article>
     </div>
+
+    <article class="notice-card" id="schoolNoticeCard" hidden>
+      <div class="notice-head">
+        <span class="notice-badge">🎒 오늘의 학교 알림장</span>
+        <span class="notice-time" id="schoolNoticeTime"></span>
+      </div>
+      <div class="notice-body" id="schoolNoticeBody"></div>
+    </article>
   </section>
 
   <!-- ② 응원 쪽지함 -->
@@ -961,7 +1060,7 @@ body.locked main,body.locked .tabs,body.locked .foot{visibility:hidden}
         <button class="author is-on" role="radio" aria-checked="true" data-author="star"><span class="av star">⭐</span>Star님</button>
         <button class="author" role="radio" aria-checked="false" data-author="sundungi"><span class="av sun">🐣</span>순둥이</button>
         <button class="author" role="radio" aria-checked="false" data-author="chacha"><span class="av pink">ㅊ</span>차차</button>
-        <button class="author" role="radio" aria-checked="false" data-author="sundungi_pickle"><span class="av green">🥒</span>순둥이 피클</button>
+        <button class="author" role="radio" aria-checked="false" data-author="sundungi_pickle"><span class="av lav">♡</span>차차♡</button>
       </div>
       <div class="note-form">
         <textarea id="noteText" maxlength="140" rows="3" placeholder="예) 오늘도 스스로 잘 해내는 순둥이, 엄마가 응원해! 💗"></textarea>
@@ -976,6 +1075,17 @@ body.locked main,body.locked .tabs,body.locked .foot{visibility:hidden}
 
   <!-- ③ 오늘의 미션 -->
   <section class="panel" id="panel-missions" role="tabpanel" aria-label="순둥이 오늘의 미션 칠판">
+    <div class="card milestone-card" id="milestoneCard">
+      <div class="ms-head">
+        <div>
+          <h2 class="card-title">🏆 순둥이 도전! 30일 미션 스탬프</h2>
+          <p class="card-sub" id="milestoneSub">미션을 완료할 때마다 스탬프가 모여요. 30개를 채우면 폭죽이 팡팡! 🎆</p>
+        </div>
+        <div class="ms-total" id="milestoneTotal">누적 0회</div>
+      </div>
+      <div class="ms-badges" id="milestoneBadges" aria-label="달성 배지 목록"></div>
+    </div>
+
     <div class="card">
       <h2 class="card-title">⭐ 순둥이 오늘의 미션</h2>
       <p class="card-sub">미션을 하나 끝낼 때마다 별이 하나씩 붙어요. 다 채우면 오늘의 칭찬이 와요!</p>
@@ -1024,7 +1134,7 @@ body.locked main,body.locked .tabs,body.locked .foot{visibility:hidden}
         <div class="mc-marks">
           <span>⭐ 첫 이야기</span><span>💗 함께 만든 책</span><span>🌿 우리 가족</span>
         </div>
-        <p class="mc-sign">— 차차 &amp; 순둥이 피클 드림</p>
+        <p class="mc-sign">— 차차 &amp; 차차♡ 드림</p>
       </article>
 
       <div class="family-mini">
@@ -1086,9 +1196,20 @@ body.locked main,body.locked .tabs,body.locked .foot{visibility:hidden}
 </main>
 
 <footer class="foot">
-  <span>차차와 순둥이 피클이 함께 만든 작은 방 · </span>
+  <span>차차와 차차♡가 함께 만든 작은 방 · </span>
   <a href="https://github.com/337smile-tech/pickle-joint-office" target="_blank" rel="noopener">GitHub</a>
 </footer>
+
+<canvas class="fireworks-canvas" id="fireworksCanvas" aria-hidden="true"></canvas>
+
+<div class="celebrate-modal" id="celebrateModal" hidden>
+  <div class="celebrate-card" role="dialog" aria-modal="true" aria-labelledby="celebrateTitle">
+    <div class="celebrate-emoji" id="celebrateEmoji">🎉</div>
+    <h2 id="celebrateTitle">축하해요!</h2>
+    <p class="celebrate-desc" id="celebrateDesc"></p>
+    <button class="primary big" id="btnCloseCelebrate">신난다! 확인 ✨</button>
+  </div>
+</div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -1167,14 +1288,16 @@ const LS = {
   pending: 'cjs.pending.v2',
   idea: 'cjs.idea.v2',
   unlocked: 'cjs.unlocked.v2',
-  seeded: 'cjs.seeded.v2'
+  seeded: 'cjs.seeded.v2',
+  milestoneTotal: 'cjs.milestone.total.v1',
+  milestoneSeen: 'cjs.milestone.seen.v1'
 };
 
 const AUTHORS = {
   star: { name: 'Star님', emoji: '⭐', cls: 'star' },
   sundungi: { name: '순둥이', emoji: '🐣', cls: 'sun' },
   chacha: { name: '차차', emoji: 'ㅊ', cls: 'pink' },
-  sundungi_pickle: { name: '순둥이 피클', emoji: '🥒', cls: 'green' }
+  sundungi_pickle: { name: '차차♡', emoji: '💜', cls: 'sundungi_pickle' }
 };
 
 const STATUSES = {
@@ -1187,7 +1310,7 @@ const STATUSES = {
   play: { emoji: '✨', label: '놀이 중', say: '이제 ✨ 놀이 중 할게요' }
 };
 
-const WHO = { chacha: '차차', sundungi: '순둥이 피클' };
+const WHO = { chacha: '차차', sundungi: '차차♡' };
 
 const LINES = {
   chacha: {
@@ -1203,7 +1326,7 @@ const LINES = {
     academy: ['학원 수업 듣는 중이에요! ✏️', '오늘 배운 거 집에서 보여 드릴게요 📖', '학원 끝나면 숙제부터 할게요! 💪'],
     culture: ['문화센터 수업 중! 신나요 🎨', '오늘은 만들기하는 날이에요 🖌️', '수업 끝나면 작품 보여 드릴게요 ✨'],
     rest: ['물 한 잔 마실 시간 🍵', '잠깐 눈 붙이고 올게요 😴', '쉬는 시간! 스트레칭 🧘'],
-    play: ['같이 놀아요! ✨', '별 하나 더 붙였어요 ⭐', '주인님, 오늘 최고예요! 🥒']
+    play: ['같이 놀아요! ✨', '별 하나 더 붙였어요 ⭐', '순둥이, 오늘 최고예요! 💜']
   }
 };
 
@@ -1213,6 +1336,17 @@ const DEFAULT_PRAISE = [
   '칭찬해요! 정말 잘했어요 💗',
   '멋져요! 다음 미션도 가볍게 🌿'
 ];
+
+const MILESTONES = [3, 5, 7, 10, 15, 20, 30];
+const MILESTONE_META = {
+  3:  { icon: '🌱', title: '3회 달성! 작심삼일 돌파!', desc: '세 번이나 스스로 해냈어요!\n시작이 반이라는데 정말 멋져요 👏' },
+  5:  { icon: '🎀', title: '5회 달성! 반짝반짝 습관왕!', desc: '벌써 다섯 번이나 성공했어요!\n차차♡도 박수 치고 있어요 💜' },
+  7:  { icon: '🍀', title: '7회 달성! 행운의 일주일 챔피언!', desc: '일곱 번이나 멋진 도전!\n오늘 행운이 가득할 거예요 🍀' },
+  10: { icon: '🌈', title: '10회 돌파! 무지개 별빛!', desc: '열 번을 채웠어요!\n정말 대단한 끈기예요, 최고! ✨' },
+  15: { icon: '🦋', title: '15회 달성! 30일 절반 돌파!', desc: '벌써 절반을 넘었어요!\n조금만 더 가면 대완성이에요 🦋' },
+  20: { icon: '🚀', title: '20회 달성! 우주 최고 성실왕!', desc: '스무 번이나 해내다니 믿기지 않아요!\n30일 완성이 코앞이에요 🚀' },
+  30: { icon: '👑', title: '30일 모두 완성!! 전설의 챔피언! 🎆', desc: '우와아아! 30회 미션을 모두 완성했어요!\n순둥이는 세상에서 제일 멋지고 성실한 비서실 챔피언이에요! 👑🎉' }
+};
 
 /* ---------- 저장소 도우미 ---------- */
 const store = {
@@ -1606,8 +1740,8 @@ function randomLine(who) {
 function roam(who) {
   const actor = document.getElementById('actor-' + who);
   if (!actor || actor.classList.contains('talking')) return;
-  // 서로 자리가 겹치지 않게 각자 방의 절반만 쓴다 (차차: 왼쪽, 순둥이 피클: 오른쪽)
-  // · 오른쪽 끝까지 가면 '순둥이 피클' 이름표+상태 배지가 방 밖으로 잘려서 76%까지만 걷는다
+  // 서로 자리가 겹치지 않게 각자 방의 절반만 쓴다 (차차: 왼쪽, 차차♡: 오른쪽)
+  // · 오른쪽 끝까지 가면 이름표+상태 배지가 방 밖으로 잘려서 76%까지만 걷는다
   const range = who === 'chacha' ? [14, 44] : [56, 76];
   const x = range[0] + Math.random() * (range[1] - range[0]);
   const y = 74 + Math.random() * 8;
@@ -1808,10 +1942,146 @@ function padInput(key) {
   }
 }
 
+/* ---------- 학교 알림장 ---------- */
+function renderNotice() {
+  const card = document.getElementById('schoolNoticeCard');
+  const body = document.getElementById('schoolNoticeBody');
+  const timeEl = document.getElementById('schoolNoticeTime');
+  if (!card || !body) return;
+  const items = app.data.messages.slice().sort(function (a, b) {
+    return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+  });
+  const notice = items.find(function (m) {
+    return /^\[📢/.test(m.text) || /학교 알림장/.test(m.text);
+  });
+  if (!notice) {
+    card.hidden = true;
+    return;
+  }
+  card.hidden = false;
+  if (timeEl) timeEl.textContent = timeAgo(notice.createdAt);
+  const formatted = notice.text
+    .replace(/^\[📢[^\]]*\]\s*/, '')
+    .replace(/\s*([①②③④⑤⑥⑦⑧⑨⑩])/g, '\n$1')
+    .trim();
+  body.textContent = formatted;
+}
+
+/* ---------- 마일스톤 & 폭죽 ---------- */
+function getTotalCompleted() {
+  const currentDone = app.data.missions.filter(function (m) { return m.done; }).length;
+  const saved = Number(store.get(LS.milestoneTotal, 0)) || 0;
+  const total = Math.max(currentDone, saved);
+  if (total !== saved) store.set(LS.milestoneTotal, total);
+  return total;
+}
+
+function renderMilestones() {
+  const totalEl = document.getElementById('milestoneTotal');
+  const subEl = document.getElementById('milestoneSub');
+  const box = document.getElementById('milestoneBadges');
+  if (!box) return;
+  const total = getTotalCompleted();
+  if (totalEl) totalEl.textContent = '누적 ' + total + '회';
+  const next = MILESTONES.find(function (n) { return n > total; });
+  if (subEl) {
+    if (!next) subEl.textContent = '👑 30회 모두 완성! 언제든 배지를 눌러 폭죽을 다시 볼 수 있어요 🎆';
+    else subEl.textContent = '다음 목표(' + next + '회)까지 ' + (next - total) + '번 남았어요! 30회를 채우면 폭죽이 팡팡 🎆';
+  }
+  box.innerHTML = MILESTONES.map(function (n) {
+    const meta = MILESTONE_META[n];
+    const earned = total >= n;
+    return '<button type="button" class="ms-badge' + (earned ? ' is-earned' : '') + (n === 30 ? ' is-30' : '') + '" data-ms="' + n + '">' +
+      '<span class="mb-ico">' + meta.icon + '</span>' +
+      '<span class="mb-num">' + n + '회</span>' +
+      '</button>';
+  }).join('');
+}
+
+function showCelebrate(icon, title, desc, grand) {
+  const modal = document.getElementById('celebrateModal');
+  if (!modal) return;
+  document.getElementById('celebrateEmoji').textContent = icon || '🎉';
+  document.getElementById('celebrateTitle').textContent = title || '축하해요!';
+  document.getElementById('celebrateDesc').textContent = desc || '';
+  modal.hidden = false;
+  launchFireworks(!!grand);
+}
+
+let fwAnim = null;
+function launchFireworks(grand) {
+  const canvas = document.getElementById('fireworksCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  canvas.width = w * dpr;
+  canvas.height = h * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const colors = ['#FF7EB6', '#B388FF', '#FFD166', '#6EE7B7', '#7DD3FC', '#FFA86A'];
+  const particles = [];
+  function spawnBurst(cx, cy, count) {
+    for (let i = 0; i < count; i++) {
+      const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
+      const spd = (grand ? 3.2 : 2.4) + Math.random() * (grand ? 5.2 : 3.6);
+      particles.push({
+        x: cx, y: cy,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 1.2,
+        r: 2.2 + Math.random() * 2.8,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        alpha: 1,
+        decay: 0.012 + Math.random() * 0.01
+      });
+    }
+  }
+
+  const bursts = grand ? 10 : 4;
+  const gap = grand ? 320 : 280;
+  for (let b = 0; b < bursts; b++) {
+    setTimeout(function () {
+      spawnBurst(w * (0.18 + Math.random() * 0.64), h * (0.18 + Math.random() * 0.42), grand ? 42 : 28);
+    }, b * gap);
+  }
+
+  if (fwAnim) cancelAnimationFrame(fwAnim);
+  const stopAt = performance.now() + (grand ? 5200 : 2800);
+  function tick(t) {
+    ctx.clearRect(0, 0, w, h);
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.07;
+      p.vx *= 0.985;
+      p.alpha -= p.decay;
+      if (p.alpha <= 0) { particles.splice(i, 1); continue; }
+      ctx.globalAlpha = p.alpha;
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    if (particles.length || t < stopAt) {
+      fwAnim = requestAnimationFrame(tick);
+    } else {
+      ctx.clearRect(0, 0, w, h);
+      fwAnim = null;
+    }
+  }
+  fwAnim = requestAnimationFrame(tick);
+}
+
 /* ---------- 렌더 전체 ---------- */
 function renderAll() {
   renderNotes();
+  renderNotice();
   renderMissions();
+  renderMilestones();
   renderStatuses();
   renderFamily();
 }
@@ -1881,16 +2151,60 @@ function bind() {
       if (!m) return;
       const nextDone = !m.done;
       const box = t.getBoundingClientRect();
+      const prevTotal = getTotalCompleted();
+      if (nextDone) {
+        store.set(LS.milestoneTotal, prevTotal + 1);
+      } else {
+        const minDone = Math.max(0, app.data.missions.filter(function (x) { return x.done && x.id !== id; }).length);
+        store.set(LS.milestoneTotal, Math.max(minDone, prevTotal - 1));
+      }
       write('toggleMission', { id: id, done: nextDone, by: app.author, at: iso(now()) });
       if (nextDone) {
         burstStars(box.left + box.width / 2, box.top + box.height / 2, 9);
-        toast(DEFAULT_PRAISE[Math.floor(Math.random() * DEFAULT_PRAISE.length)]);
+        const newTotal = getTotalCompleted();
+        const hit = MILESTONES.indexOf(newTotal) >= 0 ? newTotal : 0;
+        const allDoneNow = app.data.missions.length > 0 && app.data.missions.every(function (x) { return x.done; });
+        if (hit) {
+          const meta = MILESTONE_META[hit];
+          showCelebrate(meta.icon, meta.title, meta.desc, hit === 30);
+        } else if (allDoneNow) {
+          launchFireworks(false);
+          toast('🎉 오늘 미션을 모두 완성했어요! 최고예요!');
+        } else {
+          toast(DEFAULT_PRAISE[Math.floor(Math.random() * DEFAULT_PRAISE.length)]);
+        }
       }
       return;
     }
     const d = e.target.closest('[data-del-mission]');
     if (d) { write('deleteMission', { id: d.dataset.delMission }); toast('미션을 지웠어요'); }
   });
+
+  // 마일스톤 배지 클릭
+  const msBox = document.getElementById('milestoneBadges');
+  if (msBox) {
+    msBox.addEventListener('click', function (e) {
+      const b = e.target.closest('[data-ms]');
+      if (!b) return;
+      const n = Number(b.dataset.ms);
+      const total = getTotalCompleted();
+      const meta = MILESTONE_META[n];
+      if (!meta) return;
+      if (total >= n) {
+        showCelebrate(meta.icon, meta.title, meta.desc, n === 30);
+      } else {
+        toast('앞으로 ' + (n - total) + '번 더 완료하면 열려요! 💪');
+      }
+    });
+  }
+
+  // 축하 모달 닫기
+  const celModal = document.getElementById('celebrateModal');
+  const btnCloseCel = document.getElementById('btnCloseCelebrate');
+  if (btnCloseCel && celModal) {
+    btnCloseCel.addEventListener('click', function () { celModal.hidden = true; });
+    celModal.addEventListener('click', function (e) { if (e.target === celModal) celModal.hidden = true; });
+  }
 
   // 상태 변경
   document.querySelectorAll('[data-set-status]').forEach(function (b) {
@@ -2035,7 +2349,12 @@ function bind() {
   });
 
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') { closeSettings(); closePads(); }
+    if (e.key === 'Escape') {
+      closeSettings();
+      closePads();
+      const cel = document.getElementById('celebrateModal');
+      if (cel) cel.hidden = true;
+    }
   });
 }
 

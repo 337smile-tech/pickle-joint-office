@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=9">
+<link rel="stylesheet" href="styles.css?v=10">
 </head>
 <body>
 <div class="bg-blobs" aria-hidden="true">
@@ -20,7 +20,7 @@
 <header class="topbar">
   <div class="brand">
     <div class="brand-badge" aria-hidden="true">
-      <span class="bb bb1">ㅊ</span><span class="bb bb2">🥒</span>
+      <span class="bb bb1">ㅊ</span><span class="bb bb2">♡</span>
     </div>
     <div class="brand-text">
       <h1>차차 × 순둥이 합동 비서실</h1>
@@ -92,7 +92,7 @@
             <span class="desk-paper"></span>
           </button>
 
-          <button class="armchair" data-desk="sundungi" aria-label="독서 코너 — 순둥이 피클을 독서 모드로">
+          <button class="armchair" data-desk="sundungi" aria-label="독서 코너 — 차차♡를 독서 모드로">
             <span class="chair-back"></span><span class="chair-seat"></span><span class="chair-book">📖</span>
             <span class="floor-lamp" aria-hidden="true"><i class="lamp"></i><i class="pole"></i></span>
           </button>
@@ -123,35 +123,52 @@
             <div class="plate"><span class="pname">차차</span><span class="pstatus" data-status-for="chacha">💻 열일 중</span></div>
           </div>
 
-          <div class="actor" id="actor-sundungi" data-who="sundungi" style="--x:64;--y:82" tabindex="0" role="button" aria-label="순둥이 피클 — 말 걸기">
+          <div class="actor" id="actor-sundungi" data-who="sundungi" style="--x:64;--y:82" tabindex="0" role="button" aria-label="차차♡ — 말 걸기">
             <div class="bubble" id="bubble-sundungi" aria-live="polite"></div>
             <div class="sprite">
               <svg viewBox="0 0 100 112" aria-hidden="true">
-                <ellipse cx="50" cy="105" rx="22" ry="4.6" fill="#8FB878" opacity=".40"/>
-                <path d="M50 22c15 0 24 12 24 32 0 24-11 40-24 40S26 78 26 54c0-20 9-32 24-32z" fill="url(#pickleG)"/>
-                <path d="M50 22c15 0 24 12 24 32 0 24-11 40-24 40" fill="none" stroke="#7FAF63" stroke-width="2" opacity=".45"/>
-                <circle cx="38" cy="40" r="2.2" fill="#8FBE72"/><circle cx="60" cy="34" r="1.8" fill="#8FBE72"/>
-                <circle cx="44" cy="74" r="2" fill="#8FBE72"/><circle cx="58" cy="86" r="1.7" fill="#8FBE72"/>
-                <path d="M50 22c0-6 3-10 8-11" stroke="#6FA45A" stroke-width="3" fill="none" stroke-linecap="round"/>
-                <path d="M57 12c5-4 12-2 13 4-5 4-11 2-13-4z" fill="#9BD07C"/>
-                <path d="M55 15c-1-6 3-11 9-11-1 6-3 9-9 11z" fill="#B7E293"/>
-                <ellipse cx="40" cy="50" rx="4.6" ry="5.4" fill="#4A5B41"/>
-                <ellipse cx="62" cy="50" rx="4.6" ry="5.4" fill="#4A5B41"/>
-                <circle cx="41.6" cy="48" r="1.7" fill="#fff"/>
-                <circle cx="63.6" cy="48" r="1.7" fill="#fff"/>
-                <ellipse cx="29" cy="60" rx="5.6" ry="3.4" fill="#F2A0A8" opacity=".5"/>
-                <ellipse cx="73" cy="60" rx="5.6" ry="3.4" fill="#F2A0A8" opacity=".5"/>
-                <path d="M45 60c2.5 4 8 4 10 0" stroke="#4A5B41" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-                <ellipse cx="25" cy="66" rx="6" ry="4" fill="#BFE39B" transform="rotate(-18 25 66)"/>
-                <ellipse cx="75" cy="66" rx="6" ry="4" fill="#BFE39B" transform="rotate(18 75 66)"/>
                 <defs>
-                  <linearGradient id="pickleG" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0" stop-color="#CDEBA8"/><stop offset="1" stop-color="#A8D583"/>
+                  <linearGradient id="lavBody" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#EDE2FF"/>
+                    <stop offset="1" stop-color="#CBB3F7"/>
+                  </linearGradient>
+                  <linearGradient id="lavEar" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#DFCEFF"/>
+                    <stop offset="1" stop-color="#BFA3F2"/>
                   </linearGradient>
                 </defs>
+                <!-- 바닥 그림자 -->
+                <ellipse cx="50" cy="104" rx="25" ry="5" fill="#C4B0E8" opacity=".42"/>
+                <!-- 통통한 양팔 -->
+                <ellipse cx="21" cy="74" rx="9.5" ry="7" fill="#D5C0FA" transform="rotate(-14 21 74)"/>
+                <ellipse cx="79" cy="74" rx="9.5" ry="7" fill="#D5C0FA" transform="rotate(14 79 74)"/>
+                <!-- 동글동글 귀 -->
+                <circle cx="30" cy="24" r="11" fill="url(#lavEar)"/>
+                <circle cx="30" cy="24" r="6" fill="#F8E8FF"/>
+                <circle cx="70" cy="24" r="11" fill="url(#lavEar)"/>
+                <circle cx="70" cy="24" r="6" fill="#F8E8FF"/>
+                <!-- 머리 위 작은 반짝 별/하트 포인트 -->
+                <path d="M50 10c2.2-3.2 7-2 7 1.6 0 3.2-7 6.8-7 6.8s-7-3.6-7-6.8c0-3.6 4.8-4.8 7-1.6z" fill="#FFB2D8" stroke="#fff" stroke-width="1.3"/>
+                <!-- 메인 동글 몸통 -->
+                <path d="M50 18c20 0 32 14 32 37 0 23-13 38-32 38S18 78 18 55c0-23 12-37 32-37z" fill="url(#lavBody)" stroke="#B79BE8" stroke-width="1.4"/>
+                <!-- 배 하트 배지 -->
+                <circle cx="50" cy="70" r="11.5" fill="#FAF5FF" opacity=".92"/>
+                <path d="M50 66.5c1.8-2.6 5.6-1.6 5.6 1.3 0 2.7-5.6 5.8-5.6 5.8s-5.6-3.1-5.6-5.8c0-2.9 3.8-3.9 5.6-1.3z" fill="#9D76E8"/>
+                <!-- 반짝이는 큰 눈 -->
+                <ellipse cx="38" cy="45" rx="4.7" ry="5.4" fill="#4E3F66"/>
+                <ellipse cx="62" cy="45" rx="4.7" ry="5.4" fill="#4E3F66"/>
+                <circle cx="39.6" cy="42.8" r="1.8" fill="#fff"/>
+                <circle cx="63.6" cy="42.8" r="1.8" fill="#fff"/>
+                <circle cx="36.8" cy="46.6" r=".9" fill="#fff" opacity=".8"/>
+                <circle cx="60.8" cy="46.6" r=".9" fill="#fff" opacity=".8"/>
+                <!-- 핑크 볼터치 -->
+                <ellipse cx="27" cy="54" rx="6" ry="3.6" fill="#FFA6CE" opacity=".55"/>
+                <ellipse cx="73" cy="54" rx="6" ry="3.6" fill="#FFA6CE" opacity=".55"/>
+                <!-- 귀여운 ㅅ 입 -->
+                <path d="M45 53c1.8 2.6 3.6 2.6 5 .5 1.4 2.1 3.2 2.1 5-.5" stroke="#5A4678" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
               </svg>
             </div>
-            <div class="plate"><span class="pname">순둥이 피클</span><span class="pstatus" data-status-for="sundungi">✨ 놀이 중</span></div>
+            <div class="plate"><span class="pname">차차♡</span><span class="pstatus" data-status-for="sundungi">✨ 놀이 중</span></div>
           </div>
         </div>
       </div>
@@ -173,10 +190,10 @@
       </article>
       <article class="status-card" data-card="sundungi">
         <div class="sc-head">
-          <span class="mini-av green">🥒</span>
-          <div><strong>순둥이 피클</strong><span>순둥이의 피클 · 막내 비서</span></div>
+          <span class="mini-av lav">♡</span>
+          <div><strong>차차♡</strong><span>순둥이의 피클 · 막내 비서</span></div>
         </div>
-        <div class="chips" role="group" aria-label="순둥이 피클의 현재 상태">
+        <div class="chips" role="group" aria-label="차차♡의 현재 상태">
           <button class="chip" data-set-status="sundungi" data-status="work">💻 열일 중</button>
           <button class="chip" data-set-status="sundungi" data-status="read">📚 독서 중</button>
           <button class="chip" data-set-status="sundungi" data-status="school">🏫 학교 수업 중</button>
@@ -187,6 +204,14 @@
         </div>
       </article>
     </div>
+
+    <article class="notice-card" id="schoolNoticeCard" hidden>
+      <div class="notice-head">
+        <span class="notice-badge">🎒 오늘의 학교 알림장</span>
+        <span class="notice-time" id="schoolNoticeTime"></span>
+      </div>
+      <div class="notice-body" id="schoolNoticeBody"></div>
+    </article>
   </section>
 
   <!-- ② 응원 쪽지함 -->
@@ -198,7 +223,7 @@
         <button class="author is-on" role="radio" aria-checked="true" data-author="star"><span class="av star">⭐</span>Star님</button>
         <button class="author" role="radio" aria-checked="false" data-author="sundungi"><span class="av sun">🐣</span>순둥이</button>
         <button class="author" role="radio" aria-checked="false" data-author="chacha"><span class="av pink">ㅊ</span>차차</button>
-        <button class="author" role="radio" aria-checked="false" data-author="sundungi_pickle"><span class="av green">🥒</span>순둥이 피클</button>
+        <button class="author" role="radio" aria-checked="false" data-author="sundungi_pickle"><span class="av lav">♡</span>차차♡</button>
       </div>
       <div class="note-form">
         <textarea id="noteText" maxlength="140" rows="3" placeholder="예) 오늘도 스스로 잘 해내는 순둥이, 엄마가 응원해! 💗"></textarea>
@@ -213,6 +238,17 @@
 
   <!-- ③ 오늘의 미션 -->
   <section class="panel" id="panel-missions" role="tabpanel" aria-label="순둥이 오늘의 미션 칠판">
+    <div class="card milestone-card" id="milestoneCard">
+      <div class="ms-head">
+        <div>
+          <h2 class="card-title">🏆 순둥이 도전! 30일 미션 스탬프</h2>
+          <p class="card-sub" id="milestoneSub">미션을 완료할 때마다 스탬프가 모여요. 30개를 채우면 폭죽이 팡팡! 🎆</p>
+        </div>
+        <div class="ms-total" id="milestoneTotal">누적 0회</div>
+      </div>
+      <div class="ms-badges" id="milestoneBadges" aria-label="달성 배지 목록"></div>
+    </div>
+
     <div class="card">
       <h2 class="card-title">⭐ 순둥이 오늘의 미션</h2>
       <p class="card-sub">미션을 하나 끝낼 때마다 별이 하나씩 붙어요. 다 채우면 오늘의 칭찬이 와요!</p>
@@ -261,7 +297,7 @@
         <div class="mc-marks">
           <span>⭐ 첫 이야기</span><span>💗 함께 만든 책</span><span>🌿 우리 가족</span>
         </div>
-        <p class="mc-sign">— 차차 &amp; 순둥이 피클 드림</p>
+        <p class="mc-sign">— 차차 &amp; 차차♡ 드림</p>
       </article>
 
       <div class="family-mini">
@@ -323,9 +359,20 @@
 </main>
 
 <footer class="foot">
-  <span>차차와 순둥이 피클이 함께 만든 작은 방 · </span>
+  <span>차차와 차차♡가 함께 만든 작은 방 · </span>
   <a href="https://github.com/337smile-tech/pickle-joint-office" target="_blank" rel="noopener">GitHub</a>
 </footer>
+
+<canvas class="fireworks-canvas" id="fireworksCanvas" aria-hidden="true"></canvas>
+
+<div class="celebrate-modal" id="celebrateModal" hidden>
+  <div class="celebrate-card" role="dialog" aria-modal="true" aria-labelledby="celebrateTitle">
+    <div class="celebrate-emoji" id="celebrateEmoji">🎉</div>
+    <h2 id="celebrateTitle">축하해요!</h2>
+    <p class="celebrate-desc" id="celebrateDesc"></p>
+    <button class="primary big" id="btnCloseCelebrate">신난다! 확인 ✨</button>
+  </div>
+</div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -389,6 +436,6 @@
   </div>
 </div>
 
-<script src="app.js?v=9"></script>
+<script src="app.js?v=10"></script>
 </body>
 </html>

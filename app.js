@@ -12,14 +12,16 @@ const LS = {
   pending: 'cjs.pending.v2',
   idea: 'cjs.idea.v2',
   unlocked: 'cjs.unlocked.v2',
-  seeded: 'cjs.seeded.v2'
+  seeded: 'cjs.seeded.v2',
+  milestoneTotal: 'cjs.milestone.total.v1',
+  milestoneSeen: 'cjs.milestone.seen.v1'
 };
 
 const AUTHORS = {
   star: { name: 'Star님', emoji: '⭐', cls: 'star' },
   sundungi: { name: '순둥이', emoji: '🐣', cls: 'sun' },
   chacha: { name: '차차', emoji: 'ㅊ', cls: 'pink' },
-  sundungi_pickle: { name: '순둥이 피클', emoji: '🥒', cls: 'green' }
+  sundungi_pickle: { name: '차차♡', emoji: '💜', cls: 'sundungi_pickle' }
 };
 
 const STATUSES = {
@@ -32,7 +34,7 @@ const STATUSES = {
   play: { emoji: '✨', label: '놀이 중', say: '이제 ✨ 놀이 중 할게요' }
 };
 
-const WHO = { chacha: '차차', sundungi: '순둥이 피클' };
+const WHO = { chacha: '차차', sundungi: '차차♡' };
 
 const LINES = {
   chacha: {
@@ -48,7 +50,7 @@ const LINES = {
     academy: ['학원 수업 듣는 중이에요! ✏️', '오늘 배운 거 집에서 보여 드릴게요 📖', '학원 끝나면 숙제부터 할게요! 💪'],
     culture: ['문화센터 수업 중! 신나요 🎨', '오늘은 만들기하는 날이에요 🖌️', '수업 끝나면 작품 보여 드릴게요 ✨'],
     rest: ['물 한 잔 마실 시간 🍵', '잠깐 눈 붙이고 올게요 😴', '쉬는 시간! 스트레칭 🧘'],
-    play: ['같이 놀아요! ✨', '별 하나 더 붙였어요 ⭐', '주인님, 오늘 최고예요! 🥒']
+    play: ['같이 놀아요! ✨', '별 하나 더 붙였어요 ⭐', '순둥이, 오늘 최고예요! 💜']
   }
 };
 
@@ -58,6 +60,17 @@ const DEFAULT_PRAISE = [
   '칭찬해요! 정말 잘했어요 💗',
   '멋져요! 다음 미션도 가볍게 🌿'
 ];
+
+const MILESTONES = [3, 5, 7, 10, 15, 20, 30];
+const MILESTONE_META = {
+  3:  { icon: '🌱', title: '3회 달성! 작심삼일 돌파!', desc: '세 번이나 스스로 해냈어요!\n시작이 반이라는데 정말 멋져요 👏' },
+  5:  { icon: '🎀', title: '5회 달성! 반짝반짝 습관왕!', desc: '벌써 다섯 번이나 성공했어요!\n차차♡도 박수 치고 있어요 💜' },
+  7:  { icon: '🍀', title: '7회 달성! 행운의 일주일 챔피언!', desc: '일곱 번이나 멋진 도전!\n오늘 행운이 가득할 거예요 🍀' },
+  10: { icon: '🌈', title: '10회 돌파! 무지개 별빛!', desc: '열 번을 채웠어요!\n정말 대단한 끈기예요, 최고! ✨' },
+  15: { icon: '🦋', title: '15회 달성! 30일 절반 돌파!', desc: '벌써 절반을 넘었어요!\n조금만 더 가면 대완성이에요 🦋' },
+  20: { icon: '🚀', title: '20회 달성! 우주 최고 성실왕!', desc: '스무 번이나 해내다니 믿기지 않아요!\n30일 완성이 코앞이에요 🚀' },
+  30: { icon: '👑', title: '30일 모두 완성!! 전설의 챔피언! 🎆', desc: '우와아아! 30회 미션을 모두 완성했어요!\n순둥이는 세상에서 제일 멋지고 성실한 비서실 챔피언이에요! 👑🎉' }
+};
 
 /* ---------- 저장소 도우미 ---------- */
 const store = {
@@ -451,8 +464,8 @@ function randomLine(who) {
 function roam(who) {
   const actor = document.getElementById('actor-' + who);
   if (!actor || actor.classList.contains('talking')) return;
-  // 서로 자리가 겹치지 않게 각자 방의 절반만 쓴다 (차차: 왼쪽, 순둥이 피클: 오른쪽)
-  // · 오른쪽 끝까지 가면 '순둥이 피클' 이름표+상태 배지가 방 밖으로 잘려서 76%까지만 걷는다
+  // 서로 자리가 겹치지 않게 각자 방의 절반만 쓴다 (차차: 왼쪽, 차차♡: 오른쪽)
+  // · 오른쪽 끝까지 가면 이름표+상태 배지가 방 밖으로 잘려서 76%까지만 걷는다
   const range = who === 'chacha' ? [14, 44] : [56, 76];
   const x = range[0] + Math.random() * (range[1] - range[0]);
   const y = 74 + Math.random() * 8;
@@ -653,10 +666,146 @@ function padInput(key) {
   }
 }
 
+/* ---------- 학교 알림장 ---------- */
+function renderNotice() {
+  const card = document.getElementById('schoolNoticeCard');
+  const body = document.getElementById('schoolNoticeBody');
+  const timeEl = document.getElementById('schoolNoticeTime');
+  if (!card || !body) return;
+  const items = app.data.messages.slice().sort(function (a, b) {
+    return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+  });
+  const notice = items.find(function (m) {
+    return /^\[📢/.test(m.text) || /학교 알림장/.test(m.text);
+  });
+  if (!notice) {
+    card.hidden = true;
+    return;
+  }
+  card.hidden = false;
+  if (timeEl) timeEl.textContent = timeAgo(notice.createdAt);
+  const formatted = notice.text
+    .replace(/^\[📢[^\]]*\]\s*/, '')
+    .replace(/\s*([①②③④⑤⑥⑦⑧⑨⑩])/g, '\n$1')
+    .trim();
+  body.textContent = formatted;
+}
+
+/* ---------- 마일스톤 & 폭죽 ---------- */
+function getTotalCompleted() {
+  const currentDone = app.data.missions.filter(function (m) { return m.done; }).length;
+  const saved = Number(store.get(LS.milestoneTotal, 0)) || 0;
+  const total = Math.max(currentDone, saved);
+  if (total !== saved) store.set(LS.milestoneTotal, total);
+  return total;
+}
+
+function renderMilestones() {
+  const totalEl = document.getElementById('milestoneTotal');
+  const subEl = document.getElementById('milestoneSub');
+  const box = document.getElementById('milestoneBadges');
+  if (!box) return;
+  const total = getTotalCompleted();
+  if (totalEl) totalEl.textContent = '누적 ' + total + '회';
+  const next = MILESTONES.find(function (n) { return n > total; });
+  if (subEl) {
+    if (!next) subEl.textContent = '👑 30회 모두 완성! 언제든 배지를 눌러 폭죽을 다시 볼 수 있어요 🎆';
+    else subEl.textContent = '다음 목표(' + next + '회)까지 ' + (next - total) + '번 남았어요! 30회를 채우면 폭죽이 팡팡 🎆';
+  }
+  box.innerHTML = MILESTONES.map(function (n) {
+    const meta = MILESTONE_META[n];
+    const earned = total >= n;
+    return '<button type="button" class="ms-badge' + (earned ? ' is-earned' : '') + (n === 30 ? ' is-30' : '') + '" data-ms="' + n + '">' +
+      '<span class="mb-ico">' + meta.icon + '</span>' +
+      '<span class="mb-num">' + n + '회</span>' +
+      '</button>';
+  }).join('');
+}
+
+function showCelebrate(icon, title, desc, grand) {
+  const modal = document.getElementById('celebrateModal');
+  if (!modal) return;
+  document.getElementById('celebrateEmoji').textContent = icon || '🎉';
+  document.getElementById('celebrateTitle').textContent = title || '축하해요!';
+  document.getElementById('celebrateDesc').textContent = desc || '';
+  modal.hidden = false;
+  launchFireworks(!!grand);
+}
+
+let fwAnim = null;
+function launchFireworks(grand) {
+  const canvas = document.getElementById('fireworksCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  canvas.width = w * dpr;
+  canvas.height = h * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const colors = ['#FF7EB6', '#B388FF', '#FFD166', '#6EE7B7', '#7DD3FC', '#FFA86A'];
+  const particles = [];
+  function spawnBurst(cx, cy, count) {
+    for (let i = 0; i < count; i++) {
+      const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
+      const spd = (grand ? 3.2 : 2.4) + Math.random() * (grand ? 5.2 : 3.6);
+      particles.push({
+        x: cx, y: cy,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 1.2,
+        r: 2.2 + Math.random() * 2.8,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        alpha: 1,
+        decay: 0.012 + Math.random() * 0.01
+      });
+    }
+  }
+
+  const bursts = grand ? 10 : 4;
+  const gap = grand ? 320 : 280;
+  for (let b = 0; b < bursts; b++) {
+    setTimeout(function () {
+      spawnBurst(w * (0.18 + Math.random() * 0.64), h * (0.18 + Math.random() * 0.42), grand ? 42 : 28);
+    }, b * gap);
+  }
+
+  if (fwAnim) cancelAnimationFrame(fwAnim);
+  const stopAt = performance.now() + (grand ? 5200 : 2800);
+  function tick(t) {
+    ctx.clearRect(0, 0, w, h);
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.07;
+      p.vx *= 0.985;
+      p.alpha -= p.decay;
+      if (p.alpha <= 0) { particles.splice(i, 1); continue; }
+      ctx.globalAlpha = p.alpha;
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    if (particles.length || t < stopAt) {
+      fwAnim = requestAnimationFrame(tick);
+    } else {
+      ctx.clearRect(0, 0, w, h);
+      fwAnim = null;
+    }
+  }
+  fwAnim = requestAnimationFrame(tick);
+}
+
 /* ---------- 렌더 전체 ---------- */
 function renderAll() {
   renderNotes();
+  renderNotice();
   renderMissions();
+  renderMilestones();
   renderStatuses();
   renderFamily();
 }
@@ -726,16 +875,60 @@ function bind() {
       if (!m) return;
       const nextDone = !m.done;
       const box = t.getBoundingClientRect();
+      const prevTotal = getTotalCompleted();
+      if (nextDone) {
+        store.set(LS.milestoneTotal, prevTotal + 1);
+      } else {
+        const minDone = Math.max(0, app.data.missions.filter(function (x) { return x.done && x.id !== id; }).length);
+        store.set(LS.milestoneTotal, Math.max(minDone, prevTotal - 1));
+      }
       write('toggleMission', { id: id, done: nextDone, by: app.author, at: iso(now()) });
       if (nextDone) {
         burstStars(box.left + box.width / 2, box.top + box.height / 2, 9);
-        toast(DEFAULT_PRAISE[Math.floor(Math.random() * DEFAULT_PRAISE.length)]);
+        const newTotal = getTotalCompleted();
+        const hit = MILESTONES.indexOf(newTotal) >= 0 ? newTotal : 0;
+        const allDoneNow = app.data.missions.length > 0 && app.data.missions.every(function (x) { return x.done; });
+        if (hit) {
+          const meta = MILESTONE_META[hit];
+          showCelebrate(meta.icon, meta.title, meta.desc, hit === 30);
+        } else if (allDoneNow) {
+          launchFireworks(false);
+          toast('🎉 오늘 미션을 모두 완성했어요! 최고예요!');
+        } else {
+          toast(DEFAULT_PRAISE[Math.floor(Math.random() * DEFAULT_PRAISE.length)]);
+        }
       }
       return;
     }
     const d = e.target.closest('[data-del-mission]');
     if (d) { write('deleteMission', { id: d.dataset.delMission }); toast('미션을 지웠어요'); }
   });
+
+  // 마일스톤 배지 클릭
+  const msBox = document.getElementById('milestoneBadges');
+  if (msBox) {
+    msBox.addEventListener('click', function (e) {
+      const b = e.target.closest('[data-ms]');
+      if (!b) return;
+      const n = Number(b.dataset.ms);
+      const total = getTotalCompleted();
+      const meta = MILESTONE_META[n];
+      if (!meta) return;
+      if (total >= n) {
+        showCelebrate(meta.icon, meta.title, meta.desc, n === 30);
+      } else {
+        toast('앞으로 ' + (n - total) + '번 더 완료하면 열려요! 💪');
+      }
+    });
+  }
+
+  // 축하 모달 닫기
+  const celModal = document.getElementById('celebrateModal');
+  const btnCloseCel = document.getElementById('btnCloseCelebrate');
+  if (btnCloseCel && celModal) {
+    btnCloseCel.addEventListener('click', function () { celModal.hidden = true; });
+    celModal.addEventListener('click', function (e) { if (e.target === celModal) celModal.hidden = true; });
+  }
 
   // 상태 변경
   document.querySelectorAll('[data-set-status]').forEach(function (b) {
@@ -880,7 +1073,12 @@ function bind() {
   });
 
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') { closeSettings(); closePads(); }
+    if (e.key === 'Escape') {
+      closeSettings();
+      closePads();
+      const cel = document.getElementById('celebrateModal');
+      if (cel) cel.hidden = true;
+    }
   });
 }
 

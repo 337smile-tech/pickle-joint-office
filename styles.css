@@ -81,7 +81,7 @@ a:hover{text-decoration:underline}
   box-shadow:var(--shadow-sm);
 }
 .bb1{left:0;top:0;background:#FFD0E1;color:#EA6A98;border:2px solid #fff}
-.bb2{right:0;bottom:0;background:#D9F0C4;font-size:15px;border:2px solid #fff}
+.bb2{right:0;bottom:0;background:#E9DCFF;color:#8558D6;font-size:15px;border:2px solid #fff}
 .brand-text{min-width:0}
 .brand-text h1{
   margin:0;font-family:var(--font-title);font-weight:400;
@@ -443,6 +443,7 @@ main{
 }
 .mini-av.pink{background:#FFD9E7;color:#E2669A;font-family:var(--font-title);font-size:19px}
 .mini-av.green{background:#DDF1C9}
+.mini-av.lav{background:#EDE3FF;color:#8558D6;font-family:var(--font-title);font-size:19px}
 .chips{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 .chip{
   padding:8px 6px;border-radius:12px;font-size:12.5px;
@@ -477,6 +478,7 @@ main{
 .author .av.sun{background:#FFF4D6}
 .author .av.pink{background:#FFD9E7;color:#E2669A;font-family:var(--font-title);font-size:14px}
 .author .av.green{background:#DDF1C9}
+.author .av.lav{background:#EDE3FF;color:#8558D6;font-family:var(--font-title);font-size:14px}
 .author:hover{transform:translateY(-1px);border-color:#F9D2E0}
 .author.is-on{background:#fff;border-color:#FFB3CF;color:#93405F;font-weight:700;box-shadow:0 4px 12px rgba(255,160,195,.24)}
 .note-form textarea{
@@ -526,7 +528,7 @@ main{
 .note.p-star{background:linear-gradient(160deg,#FFEFC9,#FFE3A8)}
 .note.p-sundungi{background:linear-gradient(160deg,#FFE9F0,#FFD6E5)}
 .note.p-chacha{background:linear-gradient(160deg,#FFE3EE,#FFC9DD)}
-.note.p-sundungi_pickle{background:linear-gradient(160deg,#E7F7D8,#D3EFBD)}
+.note.p-sundungi_pickle{background:linear-gradient(160deg,#F3EBFF,#E3D4FC)}
 .empty{
   grid-column:1/-1;text-align:center;padding:34px 16px;border-radius:18px;
   background:rgba(255,255,255,.7);border:2px dashed #F4DFD3;color:var(--ink-faint);font-size:13px;
@@ -727,6 +729,78 @@ body.locked main,body.locked .tabs,body.locked .foot{visibility:hidden}
 .modal-foot{display:flex;justify-content:flex-end;margin-top:14px}
 .foot{text-align:center;font-size:11.5px;color:var(--ink-faint);padding:18px 12px 8px}
 .foot a{color:#C79BB0}
+
+/* ---------- 학교 알림장 카드 ---------- */
+.notice-card{
+  margin-top:14px;background:linear-gradient(180deg,#F7FBFF,#FFFFFF);
+  border:1.5px solid #D9ECFC;border-radius:20px;padding:16px 18px;
+  box-shadow:var(--shadow);
+}
+.notice-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px;flex-wrap:wrap}
+.notice-badge{
+  display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;
+  background:#E1F1FE;color:#3A6B96;font-family:var(--font-title);font-size:14px;
+}
+.notice-time{font-size:11.5px;color:var(--ink-faint)}
+.notice-body{font-size:13.5px;line-height:1.7;color:#4B5968;white-space:pre-line}
+
+/* ---------- 마일스톤 & 축하 ---------- */
+.milestone-card{
+  margin-bottom:14px;
+  background:linear-gradient(160deg,#FFFDF7,#FFF4FA 55%,#F6F0FF 100%);
+  border:1.5px solid #F3DCF4;
+}
+.ms-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px}
+.ms-head .card-sub{margin-bottom:0}
+.ms-total{
+  flex:0 0 auto;padding:6px 12px;border-radius:999px;
+  background:linear-gradient(180deg,#EEDFFF,#DFC8FF);color:#6A3EB5;
+  font-family:var(--font-title);font-size:14px;box-shadow:var(--shadow-sm);
+}
+.ms-badges{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}
+.ms-badge{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  padding:9px 4px;border-radius:14px;
+  background:#FFF9F6;border:1.5px dashed #E7D9E3;color:#B5A4AE;
+  font-size:11px;transition:.2s;
+}
+.ms-badge .mb-ico{font-size:20px;filter:grayscale(1) opacity(.45);transition:.2s}
+.ms-badge .mb-num{font-family:var(--font-title);font-size:12px}
+.ms-badge.is-earned{
+  background:linear-gradient(180deg,#FFF8DC,#FFE8AC);
+  border:1.5px solid #F7C75C;color:#7C5312;
+  box-shadow:0 4px 12px rgba(247,199,92,.28);
+}
+.ms-badge.is-earned.is-30{
+  background:linear-gradient(180deg,#F5E8FF,#FFD8EC);
+  border-color:#D79CF5;color:#6E2E8E;
+  box-shadow:0 6px 16px rgba(190,130,245,.34);
+}
+.ms-badge.is-earned .mb-ico{filter:none;transform:scale(1.06)}
+.ms-badge:hover{transform:translateY(-2px)}
+
+.fireworks-canvas{
+  position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:200;
+}
+.celebrate-modal{
+  position:fixed;inset:0;z-index:190;display:grid;place-items:center;padding:18px;
+  background:rgba(70,45,85,.38);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);
+  animation:fadeIn .25s ease both;
+}
+.celebrate-card{
+  width:min(380px,100%);background:#fff;border-radius:26px;padding:28px 22px 22px;
+  text-align:center;box-shadow:0 24px 60px rgba(95,55,120,.32);
+  border:2px solid #F2DDFC;
+  animation:popIn .35s cubic-bezier(.2,1.35,.4,1) both;
+}
+.celebrate-emoji{font-size:54px;line-height:1.1;margin-bottom:8px;animation:bounce .9s ease infinite alternate}
+@keyframes bounce{from{transform:translateY(0) scale(1)}to{transform:translateY(-6px) scale(1.06)}}
+.celebrate-card h2{margin:0 0 8px;font-family:var(--font-title);font-weight:400;font-size:22px;color:#623B8A}
+.celebrate-desc{margin:0 0 18px;font-size:14px;line-height:1.65;color:#6B5B68;white-space:pre-line}
+
+@media(max-width:580px){
+  .ms-badges{grid-template-columns:repeat(4,1fr)}
+}
 
 @media(max-width:520px){
   .brand-badge{width:40px;height:40px}
