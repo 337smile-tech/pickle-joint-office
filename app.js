@@ -322,6 +322,11 @@ function switchTab(name) {
     p.classList.toggle('is-active', p.id === 'panel-' + name);
   });
   if (name === 'family') renderFamily();
+  // 탭이 많아 좁은 화면에서 잘릴 때, 고른 탭이 보이도록 부드럽게 가운데로
+  const activeTab = document.querySelector('.tab.is-active');
+  if (activeTab && activeTab.scrollIntoView) {
+    try { activeTab.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); } catch (e) {}
+  }
   if (location.hash !== '#' + name) history.replaceState(null, '', '#' + name);
 }
 

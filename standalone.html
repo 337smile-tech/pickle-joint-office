@@ -857,11 +857,6 @@ body.locked main,body.locked .tabs,body.locked .foot{visibility:hidden}
 .lunch-card:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
 .lunch-card.today{background:linear-gradient(180deg,#FFFDF6 0%,#FFFFFF 46%,#FFF6FA 100%);border-color:#FFDCE8}
 .lunch-card.tomorrow{background:linear-gradient(180deg,#FBF9FF 0%,#FFFFFF 55%);border:1.5px dashed #E4DBF6}
-.lunch-card::after{
-  content:'';position:absolute;right:-26px;top:-26px;width:84px;height:84px;border-radius:50%;
-  background:radial-gradient(circle at 30% 30%,#FFF1C9,rgba(255,241,201,0) 70%);pointer-events:none;
-}
-.lunch-card.tomorrow::after{background:radial-gradient(circle at 30% 30%,#EDE4FF,rgba(237,228,255,0) 70%)}
 .lc-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 .lc-badge{
   display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;
@@ -1715,6 +1710,11 @@ function switchTab(name) {
     p.classList.toggle('is-active', p.id === 'panel-' + name);
   });
   if (name === 'family') renderFamily();
+  // 탭이 많아 좁은 화면에서 잘릴 때, 고른 탭이 보이도록 부드럽게 가운데로
+  const activeTab = document.querySelector('.tab.is-active');
+  if (activeTab && activeTab.scrollIntoView) {
+    try { activeTab.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); } catch (e) {}
+  }
   if (location.hash !== '#' + name) history.replaceState(null, '', '#' + name);
 }
 

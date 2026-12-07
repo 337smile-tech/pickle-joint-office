@@ -844,11 +844,6 @@ body.locked main,body.locked .tabs,body.locked .foot{visibility:hidden}
 .lunch-card:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
 .lunch-card.today{background:linear-gradient(180deg,#FFFDF6 0%,#FFFFFF 46%,#FFF6FA 100%);border-color:#FFDCE8}
 .lunch-card.tomorrow{background:linear-gradient(180deg,#FBF9FF 0%,#FFFFFF 55%);border:1.5px dashed #E4DBF6}
-.lunch-card::after{
-  content:'';position:absolute;right:-26px;top:-26px;width:84px;height:84px;border-radius:50%;
-  background:radial-gradient(circle at 30% 30%,#FFF1C9,rgba(255,241,201,0) 70%);pointer-events:none;
-}
-.lunch-card.tomorrow::after{background:radial-gradient(circle at 30% 30%,#EDE4FF,rgba(237,228,255,0) 70%)}
 .lc-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 .lc-badge{
   display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;
