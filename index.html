@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>차차 × 순둥이 합동 비서실</title>
-<meta name="description" content="차차와 순둥이 피클이 함께 쓰는 아기자기한 합동 비서실 — 응원 쪽지, 오늘의 미션, 가족 코너.">
+<meta name="description" content="차차와 순둥이 피클이 함께 쓰는 아기자기한 합동 비서실 — 응원 쪽지, 오늘의 미션, 오늘의 급식, 가족 코너.">
 <meta name="theme-color" content="#FFF3EA">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23FFE3EE'/%3E%3Ctext x='50' y='70' font-size='58' text-anchor='middle' fill='%23EF6C9B'%3E%E3%85%8A%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=10">
+<link rel="stylesheet" href="styles.css?v=11">
 </head>
 <body>
 <div class="bg-blobs" aria-hidden="true">
@@ -34,6 +34,7 @@
   <button class="tab is-active" role="tab" data-tab="room" aria-selected="true"><span class="ticon">🏠</span>비서실</button>
   <button class="tab" role="tab" data-tab="notes" aria-selected="false"><span class="ticon">💌</span>응원 쪽지함</button>
   <button class="tab" role="tab" data-tab="missions" aria-selected="false"><span class="ticon">⭐</span>오늘의 미션</button>
+  <button class="tab" role="tab" data-tab="lunch" aria-selected="false"><span class="ticon">🍱</span>오늘의 급식</button>
   <button class="tab" role="tab" data-tab="family" aria-selected="false"><span class="ticon">🎁</span>가족 코너</button>
 </nav>
 
@@ -212,6 +213,16 @@
       </div>
       <div class="notice-body" id="schoolNoticeBody"></div>
     </article>
+
+    <button class="lunch-preview" id="lunchPreviewCard" data-goto="lunch" hidden aria-label="오늘의 급식 — 급식 코너 열기">
+      <span class="lp-ico" aria-hidden="true">🍱</span>
+      <span class="lp-body">
+        <span class="lp-title">오늘의 급식 <em id="lunchPreviewDate"></em></span>
+        <span class="lp-menu" id="lunchPreviewMenu">급식 정보를 불러오는 중…</span>
+        <span class="lp-next" id="lunchPreviewNext" hidden></span>
+      </span>
+      <span class="lp-go" aria-hidden="true">›</span>
+    </button>
   </section>
 
   <!-- ② 응원 쪽지함 -->
@@ -265,7 +276,20 @@
     <p class="tiny-hint">미션은 순둥이와 함께 정하면 더 잘 지켜져요 ✨</p>
   </section>
 
-  <!-- ④ 가족 코너 -->
+  <!-- ④ 오늘의 급식 -->
+  <section class="panel" id="panel-lunch" role="tabpanel" aria-label="오늘의 급식">
+    <div class="card lunch-hero">
+      <h2 class="card-title">🍱 오늘의 급식</h2>
+      <p class="card-sub">오늘 먹는 메뉴를 한눈에 모아 뒀어요. 내일 메뉴도 미리 살짝 엿볼 수 있어요.</p>
+      <div class="lunch-grid" id="lunchGrid" aria-live="polite">
+        <div class="lunch-loading">급식 정보를 불러오는 중… 🍚</div>
+        <div class="lunch-loading">잠시만 기다려 주세요 ✨</div>
+      </div>
+      <p class="lunch-foot" id="lunchFoot" hidden></p>
+    </div>
+  </section>
+
+  <!-- ⑤ 가족 코너 -->
   <section class="panel" id="panel-family" role="tabpanel" aria-label="작은 가족 코너">
     <div class="family-hero">
       <div class="book" aria-hidden="true">
@@ -436,6 +460,6 @@
   </div>
 </div>
 
-<script src="app.js?v=10"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>

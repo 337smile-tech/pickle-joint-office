@@ -691,6 +691,131 @@ function renderNotice() {
   body.textContent = formatted;
 }
 
+/* ---------- 오늘의 급식 ---------- */
+let lunchData = null;
+
+const MENU_EMOJI = [
+  [/우유/, '🥛'],
+  [/사과/, '🍎'],
+  [/귤|오렌지/, '🍊'],
+  [/키위/, '🥝'],
+  [/샐러드|양상추/, '🥗'],
+  [/김치/, '🥬'],
+  [/새우/, '🍤'],
+  [/국수|떡국|탕|찌개|우동|라면/, '🍜'],
+  [/불고기|갈비|스테이크|구이|치킨|닭/, '🍖'],
+  [/도너츠|도넛/, '🍩'],
+  [/나물|무침|시금치/, '🌿'],
+  [/떡/, '🍡'],
+  [/밥/, '🍚'],
+  [/빵|토스트/, '🍞'],
+  [/요구르트|요거트/, '🍶'],
+  [/주스|음료|에이드/, '🧃']
+];
+
+function menuEmoji(name) {
+  const s = String(name || '');
+  for (let i = 0; i < MENU_EMOJI.length; i++) {
+    if (MENU_EMOJI[i][0].test(s)) return MENU_EMOJI[i][1];
+  }
+  return '🍽️';
+}
+
+function pickMainMenu(menu) {
+  const items = (menu || []).slice(1);
+  const main = items.find(function (m) {
+    return /국수|불고기|구이|탕|찌개|덮밥|카레|스파게티|파스타|치킨|돈가스/.test(String(m));
+  });
+  return main || items[0] || (menu || [])[0] || '';
+}
+
+function lunchUpdatedText(v) {
+  const d = new Date(v);
+  if (!v || isNaN(d.getTime())) return '';
+  const hh = String(d.getHours()).padStart(2, '0');
+  const mm = String(d.getMinutes()).padStart(2, '0');
+  return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + hh + ':' + mm + ' 기준';
+}
+
+function lunchCardHtml(which, day) {
+  const isToday = which === 'today';
+  const badge = isToday ? '🍱 오늘의 급식' : '🌙 내일의 급식 예고';
+  const label = day && day.label ? String(day.label) : '';
+  const menu = (day && Array.isArray(day.menu)) ? day.menu : [];
+  const note = day && day.note ? String(day.note).trim() : '';
+  const list = menu.length
+    ? '<ul class="menu-list">' + menu.map(function (m) {
+        return '<li><span class="mi" aria-hidden="true">' + menuEmoji(m) + '</span>' + esc(m) + '</li>';
+      }).join('') + '</ul>'
+    : '<p class="lc-empty">' + (isToday ? '오늘은 급식 정보가 아직 없어요.' : '내일 급식 정보가 아직 없어요.') + '</p>';
+  return '<article class="lunch-card ' + which + '">' +
+    '<div class="lc-head">' +
+      '<span class="lc-badge">' + badge + '</span>' +
+      (label ? '<span class="lc-date' + (isToday ? ' is-today' : '') + '">' + esc(label) + '</span>' : '') +
+    '</div>' +
+    list +
+    (note ? '<p class="lunch-note">' + esc(note) + '</p>' : '') +
+    '</article>';
+}
+
+function renderLunch() {
+  const grid = document.getElementById('lunchGrid');
+  const foot = document.getElementById('lunchFoot');
+  if (grid) {
+    if (lunchData) {
+      grid.innerHTML = lunchCardHtml('today', lunchData.today) + lunchCardHtml('tomorrow', lunchData.tomorrow);
+    } else {
+      grid.innerHTML = '<div class="lunch-error">급식 정보를 불러오지 못했어요. 잠시 뒤 새로 고쳐 볼게요 🍚</div>';
+    }
+  }
+  if (foot) {
+    const t = lunchData ? lunchUpdatedText(lunchData.updatedAt) : '';
+    foot.hidden = !t;
+    foot.textContent = t ? t + ' · 매일 아침 새로 고쳐요' : '';
+  }
+  renderLunchPreview();
+}
+
+function renderLunchPreview() {
+  const card = document.getElementById('lunchPreviewCard');
+  if (!card) return;
+  const t = lunchData && lunchData.today;
+  const menu = (t && Array.isArray(t.menu)) ? t.menu : [];
+  if (!menu.length) { card.hidden = true; return; }
+  const dateEl = document.getElementById('lunchPreviewDate');
+  const menuEl = document.getElementById('lunchPreviewMenu');
+  const nextEl = document.getElementById('lunchPreviewNext');
+  if (dateEl) dateEl.textContent = t.label || '';
+  if (menuEl) {
+    menuEl.textContent = menu.slice(0, 4).join(' · ') +
+      (menu.length > 4 ? ' 외 ' + (menu.length - 4) + '가지' : '');
+  }
+  const next = lunchData.tomorrow;
+  const nextMenu = (next && Array.isArray(next.menu)) ? next.menu : [];
+  if (nextEl) {
+    if (nextMenu.length) {
+      nextEl.hidden = false;
+      nextEl.textContent = '🌙 내일은 ' + pickMainMenu(nextMenu) + ' 외 ' + Math.max(0, nextMenu.length - 1) + '가지';
+    } else {
+      nextEl.hidden = true;
+    }
+  }
+  card.hidden = false;
+}
+
+async function loadLunch() {
+  try {
+    const res = await fetch('./data/lunch.json?t=' + Date.now(), { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const json = await res.json();
+    if (!json || (!json.today && !json.tomorrow)) throw new Error('empty lunch data');
+    lunchData = json;
+  } catch (e) {
+    lunchData = null;
+  }
+  renderLunch();
+}
+
 /* ---------- 마일스톤 & 폭죽 ---------- */
 function getTotalCompleted() {
   const currentDone = app.data.missions.filter(function (m) { return m.done; }).length;
@@ -1182,10 +1307,11 @@ function boot() {
   bind();
   renderAuthors();
   renderAll();
+  loadLunch();
   setSync('');
 
   const hash = (location.hash || '').replace('#', '');
-  if (['room', 'notes', 'missions', 'family'].indexOf(hash) >= 0) switchTab(hash);
+  if (['room', 'notes', 'missions', 'lunch', 'family'].indexOf(hash) >= 0) switchTab(hash);
 
   if (app.api) {
     app.pin = (function () { try { return sessionStorage.getItem(LS.pinSession) || ''; } catch (e) { return ''; } })();
