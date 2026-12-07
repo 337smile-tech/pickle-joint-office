@@ -1730,7 +1730,9 @@ function renderAuthors() {
 function renderNotes() {
   const list = document.getElementById('notesList');
   if (!list) return;
-  const items = app.data.messages.slice().sort(function (a, b) {
+  const items = app.data.messages.filter(function (m) {
+    return !/^\[📢/.test(m.text) && !/학교 알림장/.test(m.text) && !/^notice-/.test(m.id);
+  }).sort(function (a, b) {
     return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
   });
   if (!items.length) {
