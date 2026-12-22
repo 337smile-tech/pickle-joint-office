@@ -823,6 +823,216 @@ async function loadLunch() {
   renderLunch();
 }
 
+/* ---------- 방학 시간표 ---------- */
+let vacationData = null;
+
+const VAC_DAY_FULL = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
+const VAC_TONES = ['pink', 'sky', 'butter', 'mint', 'lav'];
+
+function normalizeVacation(json) {
+  if (!json || !Array.isArray(json.days)) return null;
+  const days = json.days.filter(function (d) {
+    return d && d.name && /^\d{1,2}:\d{2}$/.test(String(d.start)) && /^\d{1,2}:\d{2}$/.test(String(d.end));
+  }).map(function (d, i) {
+    return {
+      day: Number(d.day),
+      label: d.label || (VAC_DAY_FULL[Number(d.day)] || '').slice(0, 1),
+      name: String(d.name),
+      start: String(d.start),
+      end: String(d.end),
+      emoji: d.emoji || '🗓️',
+      tone: VAC_TONES.indexOf(d.tone) >= 0 ? d.tone : VAC_TONES[i % VAC_TONES.length]
+    };
+  }).sort(function (a, b) { return a.day - b.day; });
+  if (!days.length) return null;
+  return {
+    title: json.title ? String(json.title) : '방학 시간표',
+    updatedAt: json.updatedAt || '',
+    note: json.note ? String(json.note).trim() : '',
+    days: days
+  };
+}
+
+function vacRange(item) {
+  return item.start + ' – ' + item.end;
+}
+
+function vacTodayItem() {
+  if (!vacationData) return null;
+  const dow = new Date().getDay();
+  return vacationData.days.find(function (d) { return d.day === dow; }) || null;
+}
+
+/* 오늘 이후 가장 가까운 수업 (오늘이 주말이면 월요일 수업) */
+function vacNextItem() {
+  if (!vacationData) return null;
+  const dow = new Date().getDay();
+  for (let i = 1; i <= 7; i++) {
+    const target = (dow + i) % 7;
+    const item = vacationData.days.find(function (d) { return d.day === target; });
+    if (item) return { item: item, inDays: i };
+  }
+  return null;
+}
+
+function vacTodayState(item) {
+  const d = new Date();
+  const mins = d.getHours() * 60 + d.getMinutes();
+  const s = vacMins(item.start, 0);
+  const e = vacMins(item.end, 0);
+  if (mins < s) {
+    const left = s - mins;
+    return left <= 180
+      ? '아직 시작 전! ' + left + '분 뒤에 시작해요 ⏰'
+      : '오늘 ' + item.start + '에 시작해요 ⏰';
+  }
+  if (mins < e) return '지금 수업 시간이에요! ' + item.end + '까지 ✨';
+  return '오늘 수업은 끝났어요. 수고했어요! 👏';
+}
+
+function vacMins(hhmm, fallback) {
+  const p = String(hhmm || '').split(':');
+  const h = parseInt(p[0], 10);
+  const m = parseInt(p[1], 10);
+  if (isNaN(h) || isNaN(m)) return fallback || 0;
+  return h * 60 + m;
+}
+
+function vacNextText(next) {
+  if (!next) return '';
+  const it = next.item;
+  if (next.inDays === 1) return '🌙 내일은 ' + it.name + ' · ' + vacRange(it);
+  if (next.inDays === 2) return '📅 모레는 ' + it.name + ' · ' + vacRange(it);
+  return '📅 ' + it.label + '요일은 ' + it.name + ' · ' + vacRange(it);
+}
+
+function renderVacation() {
+  const card = document.getElementById('vacPreviewCard');
+  const todayBox = document.getElementById('vacToday');
+  const list = document.getElementById('vacList');
+  const foot = document.getElementById('vacFoot');
+
+  if (!vacationData) {
+    if (card) card.hidden = true;
+    if (todayBox) todayBox.innerHTML = '<p class="vac-empty">시간표를 불러오지 못했어요. 잠시 뒤 다시 새로 고쳐 볼까요? 🗓️</p>';
+    if (list) list.innerHTML = '';
+    if (foot) foot.hidden = true;
+    return;
+  }
+
+  const dow = new Date().getDay();
+  const todayItem = vacTodayItem();
+  const next = vacNextItem();
+
+  /* 오늘의 수업 카드 */
+  if (todayBox) {
+    if (todayItem) {
+      todayBox.innerHTML =
+        '<div class="vac-today-card tone-' + todayItem.tone + '">' +
+          '<div class="vt-head">' +
+            '<span class="vt-chip">오늘 · ' + VAC_DAY_FULL[dow] + '</span>' +
+            '<span class="vt-live' + (vacIsNow(todayItem) ? ' is-now' : '') + '">' + (vacIsNow(todayItem) ? '지금 수업 중' : '오늘의 수업') + '</span>' +
+          '</div>' +
+          '<div class="vt-main">' +
+            '<span class="vt-ico" aria-hidden="true">' + esc(todayItem.emoji) + '</span>' +
+            '<div class="vt-text">' +
+              '<strong class="vt-name">' + esc(todayItem.name) + '</strong>' +
+              '<span class="vt-time">' + esc(vacRange(todayItem)) + '</span>' +
+            '</div>' +
+          '</div>' +
+          '<p class="vt-state">' + esc(vacTodayState(todayItem)) + '</p>' +
+        '</div>';
+    } else {
+      const nx = next ? next.item : null;
+      todayBox.innerHTML =
+        '<div class="vac-today-card is-off">' +
+          '<div class="vt-head"><span class="vt-chip">오늘 · ' + VAC_DAY_FULL[dow] + '</span></div>' +
+          '<div class="vt-main">' +
+            '<span class="vt-ico" aria-hidden="true">🎉</span>' +
+            '<div class="vt-text">' +
+              '<strong class="vt-name">오늘은 수업이 없어요</strong>' +
+              '<span class="vt-time">주말에는 푹 쉬어요! 🌿</span>' +
+            '</div>' +
+          '</div>' +
+          (nx ? '<p class="vt-state">다음 수업은 ' + esc(nx.label + '요일 ' + nx.name + ' · ' + vacRange(nx)) + '</p>' : '') +
+        '</div>';
+    }
+  }
+
+  /* 월~금 시간표 */
+  if (list) {
+    list.innerHTML = vacationData.days.map(function (d) {
+      const on = d.day === dow;
+      return '<li class="vac-day tone-' + d.tone + (on ? ' is-today' : '') + '"' + (on ? ' aria-current="date"' : '') + '>' +
+        '<span class="vd-day">' + esc(d.label) + '</span>' +
+        '<span class="vd-emoji" aria-hidden="true">' + esc(d.emoji) + '</span>' +
+        '<span class="vd-info">' +
+          '<span class="vd-name">' + esc(d.name) + '</span>' +
+          '<span class="vd-time">' + esc(vacRange(d)) + '</span>' +
+        '</span>' +
+        (on ? '<span class="vd-tag">오늘</span>' : '') +
+      '</li>';
+    }).join('');
+  }
+
+  if (foot) {
+    const parts = [];
+    const stamp = lunchUpdatedText(vacationData.updatedAt);
+    if (stamp) parts.push(stamp);
+    if (vacationData.note) parts.push(vacationData.note);
+    foot.hidden = !parts.length;
+    foot.textContent = parts.join(' · ');
+  }
+
+  /* 홈 화면 미리보기 카드 */
+  if (card) {
+    const dayEl = document.getElementById('vacPreviewDay');
+    const classEl = document.getElementById('vacPreviewClass');
+    const nextEl = document.getElementById('vacPreviewNext');
+    if (dayEl) dayEl.textContent = VAC_DAY_FULL[dow];
+    if (classEl) {
+      classEl.textContent = todayItem
+        ? todayItem.emoji + ' ' + todayItem.name + ' · ' + vacRange(todayItem)
+        : '오늘은 수업이 없어요 🎉';
+    }
+    if (nextEl) {
+      const t = vacNextText(next);
+      nextEl.hidden = !t;
+      nextEl.textContent = t;
+    }
+    card.hidden = false;
+  }
+}
+
+function vacIsNow(item) {
+  const d = new Date();
+  const mins = d.getHours() * 60 + d.getMinutes();
+  return mins >= vacMins(item.start, 0) && mins < vacMins(item.end, 0);
+}
+
+function readInlineVacation() {
+  const el = document.getElementById('vacationData');
+  if (!el) return null;
+  try { return JSON.parse(el.textContent); } catch (e) { return null; }
+}
+
+async function loadVacation() {
+  /* 한국어 주석: 빌드할 때 시간표 JSON이 index.html 안에도 함께 들어가서
+     전화가 안 터지거나 파일로 열어도 시간표가 그대로 보여요. */
+  vacationData = normalizeVacation(readInlineVacation());
+  renderVacation();
+  try {
+    const res = await fetch('./data/vacation-schedule.json?t=' + Date.now(), { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const json = normalizeVacation(await res.json());
+    if (!json) throw new Error('empty vacation data');
+    vacationData = json;
+  } catch (e) {
+    /* 파일을 못 읽어도 인라인 시간표는 그대로 보여요 */
+  }
+  renderVacation();
+}
+
 /* ---------- 마일스톤 & 폭죽 ---------- */
 function getTotalCompleted() {
   const currentDone = app.data.missions.filter(function (m) { return m.done; }).length;
@@ -1315,10 +1525,14 @@ function boot() {
   renderAuthors();
   renderAll();
   loadLunch();
+  loadVacation();
   setSync('');
 
+  /* 방학 시간표의 '지금 수업 중 / N분 뒤 시작' 안내를 1분마다 새로 맞춰요 */
+  setInterval(function () { if (!document.hidden && vacationData) renderVacation(); }, 60000);
+
   const hash = (location.hash || '').replace('#', '');
-  if (['room', 'notes', 'missions', 'lunch', 'family'].indexOf(hash) >= 0) switchTab(hash);
+  if (['room', 'notes', 'missions', 'lunch', 'vacation', 'family'].indexOf(hash) >= 0) switchTab(hash);
 
   if (app.api) {
     app.pin = (function () { try { return sessionStorage.getItem(LS.pinSession) || ''; } catch (e) { return ''; } })();

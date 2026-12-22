@@ -1,0 +1,12 @@
+{
+  "title": "겨울방학 시간표",
+  "updatedAt": "2026-12-22T16:30:00+09:00",
+  "note": "",
+  "days": [
+    { "day": 1, "label": "월", "name": "음악줄넘기", "start": "11:10", "end": "12:40", "emoji": "🤸", "tone": "pink" },
+    { "day": 2, "label": "화", "name": "창의큐브", "start": "9:30", "end": "11:00", "emoji": "🧩", "tone": "sky" },
+    { "day": 3, "label": "수", "name": "미니어처", "start": "10:00", "end": "11:40", "emoji": "🏡", "tone": "butter" },
+    { "day": 4, "label": "목", "name": "창의미술", "start": "10:00", "end": "11:40", "emoji": "🎨", "tone": "mint" },
+    { "day": 5, "label": "금", "name": "방송댄스", "start": "11:10", "end": "12:40", "emoji": "💃", "tone": "lav" }
+  ]
+}

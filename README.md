@@ -44,11 +44,20 @@ Star님의 피클 **차차**와 순둥이의 피클 **순둥이 피클**이 함�
 ## 4. 파일
 
 ```
-index.html            화면 (탭 4개: 비서실 / 쪽지함 / 미션 / 가족 코너)
+index.html            화면 (탭 6개: 비서실 / 쪽지함 / 미션 / 급식 / 방학 시간표 / 가족 코너) — CSS·JS·시간표 JSON 인라인 빌드 결과물
 styles.css            파스텔 2D 방, 캐릭터, 반응형 스타일
 app.js                상태·저장·실시간 동기화 (localStorage ↔ Apps Script)
+build.py              styles.css·app.js·data/vacation-schedule.json을 index.html/standalone.html에 인라인
 apps-script/Code.gs   Google Sheets JSON API (GET/POST)
+data/lunch.json       오늘·내일 급식 메뉴
+data/vacation-schedule.json  방학 시간표 (월~금 수업 이름·시간)
 ```
+
+## 4-1. 수정해서 다시 배포할 때
+
+1. `styles.css` / `app.js` / `data/vacation-schedule.json`을 고칩니다.
+2. `python3 build.py`를 실행하면 인라인된 `index.html`과 `standalone.html`이 함께 새로 써집니다.
+3. 커밋·푸시하면 GitHub Pages에 반영됩니다.
 
 ## 5. 보안 — 공개 페이지, 잠긴 내용
 
