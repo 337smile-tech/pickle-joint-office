@@ -847,6 +847,7 @@ function normalizeVacation(json) {
   if (!days.length) return null;
   return {
     title: json.title ? String(json.title) : '방학 시간표',
+    startDate: vacParseYMD(json.startDate) ? String(json.startDate).trim() : '',
     updatedAt: json.updatedAt || '',
     note: json.note ? String(json.note).trim() : '',
     days: days
@@ -855,6 +856,66 @@ function normalizeVacation(json) {
 
 function vacRange(item) {
   return item.start + ' – ' + item.end;
+}
+
+/* 방학 시간표 시작일(startDate, YYYY-MM-DD). 예: 2026-12-28 */
+const VAC_DAY_SHORT = ['일', '월', '화', '수', '목', '금', '토'];
+
+function vacParseYMD(s) {
+  const m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(String(s || '').trim());
+  if (!m) return null;
+  const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+  const dt = new Date(y, mo - 1, d);
+  if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return null;
+  return dt;
+}
+
+/* 오늘과 시작일의 날짜 차이. 시작일이 없거나 잘못됐으면 null */
+function vacStartInfo() {
+  if (!vacationData || !vacationData.startDate) return null;
+  const start = vacParseYMD(vacationData.startDate);
+  if (!start) return null;
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const diffDays = Math.round((start - today) / 86400000);
+  return {
+    date: start,
+    diffDays: diffDays,
+    before: diffDays > 0,
+    month: start.getMonth() + 1,
+    day: start.getDate(),
+    dow: start.getDay()
+  };
+}
+
+function vacStartShort(st) {
+  return st.month + '/' + st.day + '(' + VAC_DAY_SHORT[st.dow] + ')';
+}
+
+function vacStartLong(st) {
+  return st.month + '월 ' + st.day + '일(' + VAC_DAY_SHORT[st.dow] + ')';
+}
+
+/* 시작일이 이번 주 다음 주(월~일) 안에 들어오는지 — '다음 주 월요일' 표현용 */
+function vacIsNextWeek(date) {
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const sinceMon = (today.getDay() + 6) % 7; /* 월=0 */
+  const nextMon = new Date(today.getFullYear(), today.getMonth(), today.getDate() - sinceMon + 7);
+  const weekAfter = new Date(nextMon.getFullYear(), nextMon.getMonth(), nextMon.getDate() + 7);
+  return date >= nextMon && date < weekAfter;
+}
+
+/* 방학 첫 수업 = 시간표에서 가장 빠른 요일(보통 월요일)의 수업 */
+function vacFirstItem() {
+  if (!vacationData || !vacationData.days.length) return null;
+  return vacationData.days.find(function (d) { return d.day === 1; }) || vacationData.days[0];
+}
+
+function vacBeforeStartText(st) {
+  if (st.diffDays === 1) return '아직 방학 수업 시작 전이에요! 내일부터 만나요 😊';
+  const week = vacIsNextWeek(st.date) ? '다음 주 ' : '';
+  return '아직 방학 수업 시작 전이에요! ' + st.diffDays + '일 뒤, ' + week + VAC_DAY_FULL[st.dow] + '부터 만나요 😊';
 }
 
 function vacTodayItem() {
@@ -921,12 +982,32 @@ function renderVacation() {
   }
 
   const dow = new Date().getDay();
-  const todayItem = vacTodayItem();
-  const next = vacNextItem();
+  const startInfo = vacStartInfo();
+  const beforeStart = !!(startInfo && startInfo.before);
+  const firstItem = vacFirstItem();
+  /* 시작일 전에는 오늘 요일 강조·수업 상태를 띄우지 않아요 */
+  const todayItem = beforeStart ? null : vacTodayItem();
+  const next = beforeStart ? null : vacNextItem();
 
   /* 오늘의 수업 카드 */
   if (todayBox) {
-    if (todayItem) {
+    if (beforeStart && startInfo && firstItem) {
+      todayBox.innerHTML =
+        '<div class="vac-today-card is-upcoming tone-' + firstItem.tone + '">' +
+          '<div class="vt-head">' +
+            '<span class="vt-chip">📅 ' + esc(vacStartLong(startInfo)) + ' 시작 · D-' + startInfo.diffDays + '</span>' +
+            '<span class="vt-live">시작 전</span>' +
+          '</div>' +
+          '<div class="vt-main">' +
+            '<span class="vt-ico" aria-hidden="true">' + esc(firstItem.emoji) + '</span>' +
+            '<div class="vt-text">' +
+              '<strong class="vt-name">첫 수업 · ' + esc(VAC_DAY_FULL[firstItem.day]) + '</strong>' +
+              '<span class="vt-time">' + esc(firstItem.name + ' · ' + vacRange(firstItem)) + '</span>' +
+            '</div>' +
+          '</div>' +
+          '<p class="vt-state">' + esc(vacBeforeStartText(startInfo)) + '</p>' +
+        '</div>';
+    } else if (todayItem) {
       todayBox.innerHTML =
         '<div class="vac-today-card tone-' + todayItem.tone + '">' +
           '<div class="vt-head">' +
@@ -962,7 +1043,7 @@ function renderVacation() {
   /* 월~금 시간표 */
   if (list) {
     list.innerHTML = vacationData.days.map(function (d) {
-      const on = d.day === dow;
+      const on = !beforeStart && d.day === dow;
       return '<li class="vac-day tone-' + d.tone + (on ? ' is-today' : '') + '"' + (on ? ' aria-current="date"' : '') + '>' +
         '<span class="vd-day">' + esc(d.label) + '</span>' +
         '<span class="vd-emoji" aria-hidden="true">' + esc(d.emoji) + '</span>' +
@@ -989,16 +1070,29 @@ function renderVacation() {
     const dayEl = document.getElementById('vacPreviewDay');
     const classEl = document.getElementById('vacPreviewClass');
     const nextEl = document.getElementById('vacPreviewNext');
-    if (dayEl) dayEl.textContent = VAC_DAY_FULL[dow];
-    if (classEl) {
-      classEl.textContent = todayItem
-        ? todayItem.emoji + ' ' + todayItem.name + ' · ' + vacRange(todayItem)
-        : '오늘은 수업이 없어요 🎉';
-    }
-    if (nextEl) {
-      const t = vacNextText(next);
-      nextEl.hidden = !t;
-      nextEl.textContent = t;
+    if (beforeStart && startInfo && firstItem) {
+      const ldays = [vacationData.days[0].label, vacationData.days[vacationData.days.length - 1].label];
+      const span = ldays[0] === ldays[1] ? ldays[0] : ldays[0] + '~' + ldays[1];
+      if (dayEl) dayEl.textContent = vacStartShort(startInfo) + ' 시작 · D-' + startInfo.diffDays;
+      if (classEl) classEl.textContent = '첫 수업: ' + firstItem.emoji + ' ' + firstItem.name + ' · ' + vacRange(firstItem);
+      if (nextEl) {
+        nextEl.hidden = false;
+        nextEl.textContent = startInfo.diffDays === 1
+          ? '🌙 내일부터 시작해요 · ' + span + ' 시간표 미리보기'
+          : '📋 주중 시간표 미리보기 · ' + span + ' ' + vacationData.days.length + '개 수업';
+      }
+    } else {
+      if (dayEl) dayEl.textContent = VAC_DAY_FULL[dow];
+      if (classEl) {
+        classEl.textContent = todayItem
+          ? todayItem.emoji + ' ' + todayItem.name + ' · ' + vacRange(todayItem)
+          : '오늘은 수업이 없어요 🎉';
+      }
+      if (nextEl) {
+        const t = vacNextText(next);
+        nextEl.hidden = !t;
+        nextEl.textContent = t;
+      }
     }
     card.hidden = false;
   }

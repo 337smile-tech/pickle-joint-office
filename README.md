@@ -50,8 +50,10 @@ app.js                상태·저장·실시간 동기화 (localStorage ↔ Apps
 build.py              styles.css·app.js·data/vacation-schedule.json을 index.html/standalone.html에 인라인
 apps-script/Code.gs   Google Sheets JSON API (GET/POST)
 data/lunch.json       오늘·내일 급식 메뉴
-data/vacation-schedule.json  방학 시간표 (월~금 수업 이름·시간)
+data/vacation-schedule.json  방학 시간표 (startDate 시작일, 월~금 수업 이름·시간)
 ```
+
+- `startDate`(예: `"2026-12-28"`)가 오늘보다 뒤면 홈 미리보기 카드와 시간표 탭 위 카드에 `12/28(월) 시작 · D-6` 카운트다운과 첫 수업 안내만 보여 주고, 오늘 요일 강조·수업 상태 문구는 띄우지 않습니다. 시작일 당일부터 기존처럼 오늘 요일 강조와 수업 전/중/후 상태가 켜집니다.
 
 ## 4-1. 수정해서 다시 배포할 때
 
