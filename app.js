@@ -850,8 +850,90 @@ function normalizeVacation(json) {
     startDate: vacParseYMD(json.startDate) ? String(json.startDate).trim() : '',
     updatedAt: json.updatedAt || '',
     note: json.note ? String(json.note).trim() : '',
-    days: days
+    days: days,
+    piano: normalizePianoNotice(json.pianoNotice)
   };
+}
+
+/* 방학 시간표 탭 아래에 붙는 학원 안내 카드(예: 음악숲피아노 1월 안내).
+   없는 데이터면 null → 카드가 통째로 숨겨져요. */
+function normalizePianoNotice(json) {
+  if (!json || typeof json !== 'object') return null;
+  const items = (Array.isArray(json.items) ? json.items : []).filter(function (it) {
+    return it && it.label && it.value;
+  }).map(function (it, i) {
+    return {
+      emoji: it.emoji || '📝',
+      label: String(it.label),
+      value: String(it.value),
+      note: it.note ? String(it.note) : '',
+      tone: VAC_TONES.indexOf(it.tone) >= 0 ? it.tone : VAC_TONES[i % VAC_TONES.length]
+    };
+  });
+  const open = (json.open && typeof json.open === 'object') ? json.open : null;
+  const hours = (open && Array.isArray(open.hours)) ? open.hours.filter(function (h) {
+    return h && h.days && h.time;
+  }).map(function (h) {
+    return { days: String(h.days), time: String(h.time) };
+  }) : [];
+  if (!items.length && !hours.length) return null;
+  return {
+    updatedAt: json.updatedAt || '',
+    items: items,
+    open: hours.length ? {
+      title: open.title ? String(open.title) : '방학 중 오픈 시간',
+      note: open.note ? String(open.note) : '',
+      warn: open.warn ? String(open.warn) : '',
+      hours: hours
+    } : null,
+    foot: json.foot ? String(json.foot) : ''
+  };
+}
+
+function renderPiano() {
+  const card = document.getElementById('pianoCard');
+  const body = document.getElementById('pianoBody');
+  if (!card || !body) return;
+  const pno = vacationData ? vacationData.piano : null;
+  if (!pno) {
+    card.hidden = true;
+    body.innerHTML = '';
+    return;
+  }
+  let html = '';
+  if (pno.items.length) {
+    html += '<ul class="pno-list">' + pno.items.map(function (it) {
+      return '<li class="pno-item tone-' + it.tone + '">' +
+        '<span class="pno-ico" aria-hidden="true">' + esc(it.emoji) + '</span>' +
+        '<span class="pno-info">' +
+          '<span class="pno-label">' + esc(it.label) + '</span>' +
+          '<span class="pno-value">' + esc(it.value) +
+            (it.note ? ' <em class="pno-note">' + esc(it.note) + '</em>' : '') +
+          '</span>' +
+        '</span>' +
+      '</li>';
+    }).join('') + '</ul>';
+  }
+  if (pno.open) {
+    html += '<div class="pno-open tone-butter">' +
+      '<div class="pno-open-head">' +
+        '<span class="pno-open-ico" aria-hidden="true">🚪</span>' +
+        '<div class="pno-open-title">' +
+          '<strong>' + esc(pno.open.title) + '</strong>' +
+          (pno.open.note ? '<span>' + esc(pno.open.note) + '</span>' : '') +
+        '</div>' +
+      '</div>' +
+      '<ul class="pno-hours">' + pno.open.hours.map(function (h) {
+        return '<li><span class="pno-days">' + esc(h.days) + '</span>' +
+          '<span class="pno-dots" aria-hidden="true"></span>' +
+          '<span class="pno-time">' + esc(h.time) + '</span></li>';
+      }).join('') + '</ul>' +
+      (pno.open.warn ? '<p class="pno-warn">⏰ ' + esc(pno.open.warn) + '</p>' : '') +
+    '</div>';
+  }
+  if (pno.foot) html += '<p class="pno-foot">💡 ' + esc(pno.foot) + '</p>';
+  body.innerHTML = html;
+  card.hidden = false;
 }
 
 function vacRange(item) {
@@ -978,6 +1060,7 @@ function renderVacation() {
     if (todayBox) todayBox.innerHTML = '<p class="vac-empty">시간표를 불러오지 못했어요. 잠시 뒤 다시 새로 고쳐 볼까요? 🗓️</p>';
     if (list) list.innerHTML = '';
     if (foot) foot.hidden = true;
+    renderPiano();
     return;
   }
 
@@ -1096,6 +1179,8 @@ function renderVacation() {
     }
     card.hidden = false;
   }
+
+  renderPiano();
 }
 
 function vacIsNow(item) {

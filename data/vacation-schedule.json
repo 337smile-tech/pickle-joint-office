@@ -9,5 +9,23 @@
     { "day": 3, "label": "수", "name": "미니어처", "start": "10:00", "end": "11:40", "emoji": "🏡", "tone": "butter" },
     { "day": 4, "label": "목", "name": "창의미술", "start": "10:00", "end": "11:40", "emoji": "🎨", "tone": "mint" },
     { "day": 5, "label": "금", "name": "방송댄스", "start": "11:10", "end": "12:40", "emoji": "💃", "tone": "lav" }
-  ]
+  ],
+  "pianoNotice": {
+    "updatedAt": "2026-12-23T13:00:00+09:00",
+    "items": [
+      { "emoji": "🏫", "label": "학원 방학 (휴원)", "value": "12/29(화) ~ 31(목)", "note": "3일간 쉬어요", "tone": "lav" },
+      { "emoji": "🎒", "label": "1월 수업 시작", "value": "1/4(월)", "note": "새해 첫 수업", "tone": "sky" },
+      { "emoji": "🔁", "label": "남은 보충 수업", "value": "1회", "note": "겨울방학 중 마무리", "tone": "mint" }
+    ],
+    "open": {
+      "title": "방학 중 오픈 시간",
+      "note": "학교 방학 동안에도 같은 시간이에요",
+      "hours": [
+        { "days": "월·금", "time": "오후 1:00" },
+        { "days": "화·수·목", "time": "오후 1:30" }
+      ],
+      "warn": "오픈 시간 전에는 미리 등원하지 않기!"
+    },
+    "foot": "개인 사정으로 수업에 못 가면 미리 연락해야 보충할 수 있어요."
+  }
 }
