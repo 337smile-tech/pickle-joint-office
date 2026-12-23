@@ -3307,7 +3307,7 @@ function lunchCardHtml(which, day) {
     ? '<ul class="menu-list">' + menu.map(function (m) {
         return '<li><span class="mi" aria-hidden="true">' + menuEmoji(m) + '</span>' + esc(m) + '</li>';
       }).join('') + '</ul>'
-    : '<p class="lc-empty">' + (isToday ? '오늘은 급식 정보가 아직 없어요.' : '내일 급식 정보가 아직 없어요.') + '</p>';
+    : (note ? '' : '<p class="lc-empty">' + (isToday ? '오늘은 급식 정보가 아직 없어요.' : '내일 급식 정보가 아직 없어요.') + '</p>');
   return '<article class="lunch-card ' + which + '">' +
     '<div class="lc-head">' +
       '<span class="lc-badge">' + badge + '</span>' +
@@ -3356,6 +3356,9 @@ function renderLunchPreview() {
     if (nextMenu.length) {
       nextEl.hidden = false;
       nextEl.textContent = '🌙 내일은 ' + pickMainMenu(nextMenu) + ' 외 ' + Math.max(0, nextMenu.length - 1) + '가지';
+    } else if (next && next.note) {
+      nextEl.hidden = false;
+      nextEl.textContent = '🌙 ' + next.note;
     } else {
       nextEl.hidden = true;
     }
