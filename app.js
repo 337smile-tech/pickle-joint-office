@@ -851,7 +851,8 @@ function normalizeVacation(json) {
     updatedAt: json.updatedAt || '',
     note: json.note ? String(json.note).trim() : '',
     days: days,
-    piano: normalizePianoNotice(json.pianoNotice)
+    piano: normalizePianoNotice(json.pianoNotice),
+    tkd: normalizeTkdNotice(json.tkdNotice)
   };
 }
 
@@ -932,6 +933,55 @@ function renderPiano() {
     '</div>';
   }
   if (pno.foot) html += '<p class="pno-foot">💡 ' + esc(pno.foot) + '</p>';
+  body.innerHTML = html;
+  card.hidden = false;
+}
+
+/* 방학 시간표 탭 아래에 붙는 태권도장 안내 카드(겨울방학 기간·정상 수련 시작).
+   없는 데이터면 null → 카드가 통째로 숨겨져요. */
+function normalizeTkdNotice(json) {
+  if (!json || typeof json !== 'object') return null;
+  const items = (Array.isArray(json.items) ? json.items : []).filter(function (it) {
+    return it && it.label && it.value;
+  }).map(function (it, i) {
+    return {
+      emoji: it.emoji || '📝',
+      label: String(it.label),
+      value: String(it.value),
+      note: it.note ? String(it.note) : '',
+      tone: VAC_TONES.indexOf(it.tone) >= 0 ? it.tone : VAC_TONES[i % VAC_TONES.length]
+    };
+  });
+  if (!items.length) return null;
+  return {
+    updatedAt: json.updatedAt || '',
+    items: items,
+    foot: json.foot ? String(json.foot) : ''
+  };
+}
+
+function renderTkd() {
+  const card = document.getElementById('tkdCard');
+  const body = document.getElementById('tkdBody');
+  if (!card || !body) return;
+  const tkd = vacationData ? vacationData.tkd : null;
+  if (!tkd) {
+    card.hidden = true;
+    body.innerHTML = '';
+    return;
+  }
+  let html = '<ul class="tkd-list">' + tkd.items.map(function (it) {
+    return '<li class="tkd-item tone-' + it.tone + '">' +
+      '<span class="tkd-ico" aria-hidden="true">' + esc(it.emoji) + '</span>' +
+      '<span class="tkd-info">' +
+        '<span class="tkd-label">' + esc(it.label) + '</span>' +
+        '<span class="tkd-value">' + esc(it.value) +
+          (it.note ? ' <em class="tkd-note">' + esc(it.note) + '</em>' : '') +
+        '</span>' +
+      '</span>' +
+    '</li>';
+  }).join('') + '</ul>';
+  if (tkd.foot) html += '<p class="tkd-foot">💡 ' + esc(tkd.foot) + '</p>';
   body.innerHTML = html;
   card.hidden = false;
 }
@@ -1061,6 +1111,7 @@ function renderVacation() {
     if (list) list.innerHTML = '';
     if (foot) foot.hidden = true;
     renderPiano();
+    renderTkd();
     return;
   }
 
@@ -1181,6 +1232,7 @@ function renderVacation() {
   }
 
   renderPiano();
+  renderTkd();
 }
 
 function vacIsNow(item) {
