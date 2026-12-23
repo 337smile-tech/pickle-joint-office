@@ -1,14 +1,45 @@
 {
   "title": "겨울방학 시간표",
   "startDate": "2026-12-28",
-  "updatedAt": "2026-12-22T16:45:00+09:00",
+  "endDate": "2027-01-27",
+  "updatedAt": "2026-12-23T16:30:00+09:00",
   "note": "",
   "days": [
-    { "day": 1, "label": "월", "name": "음악줄넘기", "start": "11:10", "end": "12:40", "emoji": "🤸", "tone": "pink" },
-    { "day": 2, "label": "화", "name": "창의큐브", "start": "9:30", "end": "11:00", "emoji": "🧩", "tone": "sky" },
+    { "day": 1, "label": "월", "name": "음악줄넘기", "start": "09:30", "end": "11:00", "emoji": "🤸", "tone": "pink" },
+    { "day": 2, "label": "화", "name": "창의큐브", "start": "09:30", "end": "11:00", "emoji": "🧩", "tone": "sky" },
     { "day": 3, "label": "수", "name": "미니어처", "start": "10:00", "end": "11:40", "emoji": "🏡", "tone": "butter" },
     { "day": 4, "label": "목", "name": "창의미술", "start": "10:00", "end": "11:40", "emoji": "🎨", "tone": "mint" },
     { "day": 5, "label": "금", "name": "방송댄스", "start": "11:10", "end": "12:40", "emoji": "💃", "tone": "lav" }
+  ],
+  "routine": {
+    "lunch": { "start": "12:00", "end": "13:00" },
+    "lunchBring": "개인수저·물 챙기기!",
+    "fridayLunch": { "start": "12:40", "end": "13:00", "badge": "점심 12:40~ (20분·확인 권장)" },
+    "afternoonCare": { "start": "13:00", "end": "14:50" },
+    "piano": { "time": "15:00", "name": "피아노" },
+    "tkd": { "time": "16:00", "name": "태권도" },
+    "snack": { "start": "15:00", "end": "16:00" },
+    "escort": { "start": "14:10", "end": "17:00" }
+  },
+  "care": {
+    "periodStart": "2026-12-28",
+    "periodEnd": "2027-01-27",
+    "hoursStart": "08:30",
+    "hoursEnd": "19:00",
+    "lunch": "12:00 ~ 13:00",
+    "snack": "15:00 ~ 16:00",
+    "escort": "14:10 ~ 17:00",
+    "arrive": "등교는 그날 방과후 수업 시작 시간에 맞춰요! (08:30 아님)",
+    "escortNote": "학원 차량 이용 시 하교 봉사자 인솔 하교",
+    "bring": "개인수저와 물을 꼭 준비해 주세요"
+  },
+  "exceptions": [
+    { "date": "2026-12-29", "summary": "피아노 휴원", "piano": false, "tkd": true, "note": "돌봄 15:00 간식 후 태권도 16:00" },
+    { "date": "2026-12-30", "summary": "피아노 휴원", "piano": false, "tkd": true, "note": "돌봄 15:00 간식 후 태권도 16:00" },
+    { "date": "2026-12-31", "summary": "피아노 휴원 · 태권도 방학", "piano": false, "tkd": false, "note": "방과후·돌봄·점심만 하고 하교" },
+    { "date": "2027-01-01", "summary": "신정 · 태권도 방학", "holiday": true, "piano": false, "tkd": false, "note": "새해 첫날이에요. 학교도 돌봄도 쉬어요" },
+    { "date": "2027-01-04", "summary": "태권도 방학", "piano": true, "tkd": false, "note": "피아노 1월 첫 수업 15:00 정상" },
+    { "date": "2027-01-05", "summary": "정상 수련 시작", "piano": true, "tkd": true, "note": "피아노 + 태권도 풀 루틴으로 돌아와요" }
   ],
   "pianoNotice": {
     "updatedAt": "2026-12-23T13:00:00+09:00",

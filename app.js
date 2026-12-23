@@ -825,9 +825,88 @@ async function loadLunch() {
 
 /* ---------- 방학 시간표 ---------- */
 let vacationData = null;
+let vacationLunch = null;
+let vacSelectedDay = null;      /* 고른 요일 (1=월 … 5=금) */
+let vlWeekIdx = -1;             /* 급식 식단표에서 고른 주 */
+let vlDate = '';                /* 급식 식단표에서 고른 날짜 (YYYY-MM-DD) */
 
 const VAC_DAY_FULL = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
+const VAC_DAY_SHORT = ['일', '월', '화', '수', '목', '금', '토'];
 const VAC_TONES = ['pink', 'sky', 'butter', 'mint', 'lav'];
+
+function vacPadTime(v) {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(String(v || '').trim());
+  if (!m) return '';
+  return ('0' + Number(m[1])).slice(-2) + ':' + m[2];
+}
+
+function vacPadYMD(s) {
+  const m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(String(s || '').trim());
+  if (!m) return '';
+  return m[1] + '-' + ('0' + Number(m[2])).slice(-2) + '-' + ('0' + Number(m[3])).slice(-2);
+}
+
+function normalizeVacRoutine(r) {
+  r = (r && typeof r === 'object') ? r : {};
+  const lunch = r.lunch || {};
+  const fri = r.fridayLunch || {};
+  const ac = r.afternoonCare || {};
+  const pno = r.piano || {};
+  const tkd = r.tkd || {};
+  const snack = r.snack || {};
+  const escort = r.escort || {};
+  return {
+    lunchStart: vacPadTime(lunch.start) || '12:00',
+    lunchEnd: vacPadTime(lunch.end) || '13:00',
+    lunchBring: r.lunchBring ? String(r.lunchBring) : '개인수저·물 챙기기!',
+    fridayLunch: {
+      start: vacPadTime(fri.start) || '12:40',
+      end: vacPadTime(fri.end) || '13:00',
+      badge: fri.badge ? String(fri.badge) : '점심 12:40~ (20분·확인 권장)'
+    },
+    afternoonStart: vacPadTime(ac.start) || '13:00',
+    afternoonEnd: vacPadTime(ac.end) || '14:50',
+    pianoTime: vacPadTime(pno.time) || '15:00',
+    pianoName: pno.name ? String(pno.name) : '피아노',
+    tkdTime: vacPadTime(tkd.time) || '16:00',
+    tkdName: tkd.name ? String(tkd.name) : '태권도',
+    snackStart: vacPadTime(snack.start) || '15:00',
+    snackEnd: vacPadTime(snack.end) || '16:00',
+    escortStart: vacPadTime(escort.start) || '14:10',
+    escortEnd: vacPadTime(escort.end) || '17:00'
+  };
+}
+
+function normalizeVacCare(c) {
+  if (!c || typeof c !== 'object') return null;
+  return {
+    periodStart: vacPadYMD(c.periodStart),
+    periodEnd: vacPadYMD(c.periodEnd),
+    hoursStart: vacPadTime(c.hoursStart) || '08:30',
+    hoursEnd: vacPadTime(c.hoursEnd) || '19:00',
+    lunch: c.lunch ? String(c.lunch) : '',
+    snack: c.snack ? String(c.snack) : '',
+    escort: c.escort ? String(c.escort) : '',
+    arrive: c.arrive ? String(c.arrive) : '',
+    escortNote: c.escortNote ? String(c.escortNote) : '',
+    bring: c.bring ? String(c.bring) : ''
+  };
+}
+
+function normalizeVacExceptions(arr) {
+  return (Array.isArray(arr) ? arr : []).filter(function (e) {
+    return e && vacPadYMD(e.date);
+  }).map(function (e) {
+    return {
+      date: vacPadYMD(e.date),
+      summary: e.summary ? String(e.summary) : '',
+      note: e.note ? String(e.note) : '',
+      holiday: !!e.holiday,
+      piano: e.piano !== false,
+      tkd: e.tkd !== false
+    };
+  });
+}
 
 function normalizeVacation(json) {
   if (!json || !Array.isArray(json.days)) return null;
@@ -838,8 +917,8 @@ function normalizeVacation(json) {
       day: Number(d.day),
       label: d.label || (VAC_DAY_FULL[Number(d.day)] || '').slice(0, 1),
       name: String(d.name),
-      start: String(d.start),
-      end: String(d.end),
+      start: vacPadTime(d.start),
+      end: vacPadTime(d.end),
       emoji: d.emoji || '🗓️',
       tone: VAC_TONES.indexOf(d.tone) >= 0 ? d.tone : VAC_TONES[i % VAC_TONES.length]
     };
@@ -848,16 +927,20 @@ function normalizeVacation(json) {
   return {
     title: json.title ? String(json.title) : '방학 시간표',
     startDate: vacParseYMD(json.startDate) ? String(json.startDate).trim() : '',
+    endDate: vacParseYMD(json.endDate) ? String(json.endDate).trim() : '',
     updatedAt: json.updatedAt || '',
     note: json.note ? String(json.note).trim() : '',
     days: days,
+    routine: normalizeVacRoutine(json.routine),
+    care: normalizeVacCare(json.care),
+    exceptions: normalizeVacExceptions(json.exceptions),
     piano: normalizePianoNotice(json.pianoNotice),
     tkd: normalizeTkdNotice(json.tkdNotice)
   };
 }
 
-/* 방학 시간표 탭 아래에 붙는 학원 안내 카드(예: 음악숲피아노 1월 안내).
-   없는 데이터면 null → 카드가 통째로 숨겨져요. */
+/* 방학 시간표 탭 안에 접어 두는 학원 안내(예: 음악숲피아노 1월 안내).
+   없는 데이터면 null → 접기 칸이 통째로 숨겨져요. */
 function normalizePianoNotice(json) {
   if (!json || typeof json !== 'object') return null;
   const items = (Array.isArray(json.items) ? json.items : []).filter(function (it) {
@@ -937,8 +1020,8 @@ function renderPiano() {
   card.hidden = false;
 }
 
-/* 방학 시간표 탭 아래에 붙는 태권도장 안내 카드(겨울방학 기간·정상 수련 시작).
-   없는 데이터면 null → 카드가 통째로 숨겨져요. */
+/* 방학 시간표 탭 안에 접어 두는 태권도장 안내(겨울방학 기간·정상 수련 시작).
+   없는 데이터면 null → 접기 칸이 통째로 숨겨져요. */
 function normalizeTkdNotice(json) {
   if (!json || typeof json !== 'object') return null;
   const items = (Array.isArray(json.items) ? json.items : []).filter(function (it) {
@@ -991,8 +1074,6 @@ function vacRange(item) {
 }
 
 /* 방학 시간표 시작일(startDate, YYYY-MM-DD). 예: 2026-12-28 */
-const VAC_DAY_SHORT = ['일', '월', '화', '수', '목', '금', '토'];
-
 function vacParseYMD(s) {
   const m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(String(s || '').trim());
   if (!m) return null;
@@ -1000,6 +1081,22 @@ function vacParseYMD(s) {
   const dt = new Date(y, mo - 1, d);
   if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return null;
   return dt;
+}
+
+function vacISO(d) {
+  return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+}
+
+/* ISO 날짜 → "12/29(화)" 또는 "12/29" */
+function vacDateLabel(iso, withDow) {
+  const d = vacParseYMD(iso);
+  if (!d) return String(iso || '');
+  return (d.getMonth() + 1) + '/' + d.getDate() + (withDow ? '(' + VAC_DAY_SHORT[d.getDay()] + ')' : '');
+}
+
+function vacExceptionFor(iso) {
+  if (!vacationData || !vacationData.exceptions) return null;
+  return vacationData.exceptions.filter(function (e) { return e.date === iso; })[0] || null;
 }
 
 /* 오늘과 시작일의 날짜 차이. 시작일이 없거나 잘못됐으면 null */
@@ -1068,21 +1165,6 @@ function vacNextItem() {
   return null;
 }
 
-function vacTodayState(item) {
-  const d = new Date();
-  const mins = d.getHours() * 60 + d.getMinutes();
-  const s = vacMins(item.start, 0);
-  const e = vacMins(item.end, 0);
-  if (mins < s) {
-    const left = s - mins;
-    return left <= 180
-      ? '아직 시작 전! ' + left + '분 뒤에 시작해요 ⏰'
-      : '오늘 ' + item.start + '에 시작해요 ⏰';
-  }
-  if (mins < e) return '지금 수업 시간이에요! ' + item.end + '까지 ✨';
-  return '오늘 수업은 끝났어요. 수고했어요! 👏';
-}
-
 function vacMins(hhmm, fallback) {
   const p = String(hhmm || '').split(':');
   const h = parseInt(p[0], 10);
@@ -1099,150 +1181,271 @@ function vacNextText(next) {
   return '📅 ' + it.label + '요일은 ' + it.name + ' · ' + vacRange(it);
 }
 
-function renderVacation() {
-  const card = document.getElementById('vacPreviewCard');
-  const todayBox = document.getElementById('vacToday');
-  const list = document.getElementById('vacList');
-  const foot = document.getElementById('vacFoot');
+/* 고른 요일 하루: 등교 → 방과후 → 돌봄 → 점심 → 피아노 → 태권도.
+   exc(휴원·예외)가 있으면 피아노·태권도 칸이 '휴원'으로 바뀌어요. */
+function vacBuildPlan(item, exc) {
+  const r = vacationData.routine;
+  const plan = { steps: [], summary: [], warn: [], holiday: false, exc: exc || null };
+  if (exc && exc.holiday) {
+    plan.holiday = true;
+    plan.summary.push(exc.summary || '휴무');
+    return plan;
+  }
+  const endM = vacMins(item.end, 0);
+  const lunchS = vacMins(r.lunchStart, 720);
 
-  if (!vacationData) {
-    if (card) card.hidden = true;
-    if (todayBox) todayBox.innerHTML = '<p class="vac-empty">시간표를 불러오지 못했어요. 잠시 뒤 다시 새로 고쳐 볼까요? 🗓️</p>';
-    if (list) list.innerHTML = '';
-    if (foot) foot.hidden = true;
-    renderPiano();
-    renderTkd();
-    return;
+  /* 1) 방과후 수업 — 등교는 그날 수업 시작 시간에 맞춰요 */
+  plan.steps.push({
+    start: item.start, end: item.end, emoji: item.emoji, title: item.name,
+    sub: item.start + ' 등교 · 방과후', tone: item.tone, kind: 'class'
+  });
+  plan.summary.push(item.start + ' 등교');
+
+  /* 2) 수업이 점심 전에 끝나면 점심까지 돌봄 (30분 이상 남을 때만) */
+  if (endM < lunchS && lunchS - endM >= 30) {
+    plan.steps.push({
+      start: item.end, end: r.lunchStart, emoji: '🏫', title: '돌봄교실',
+      sub: '점심 시간까지 돌봄', tone: 'mint', kind: 'care'
+    });
   }
 
-  const dow = new Date().getDay();
-  const startInfo = vacStartInfo();
-  const beforeStart = !!(startInfo && startInfo.before);
-  const firstItem = vacFirstItem();
-  /* 시작일 전에는 오늘 요일 강조·수업 상태를 띄우지 않아요 */
-  const todayItem = beforeStart ? null : vacTodayItem();
-  const next = beforeStart ? null : vacNextItem();
+  /* 3) 점심 — 금요일처럼 수업이 점심과 겹치면 끝난 뒤 20분 점심 */
+  const overlap = endM > lunchS;
+  const lStart = overlap ? r.fridayLunch.start : r.lunchStart;
+  const lEnd = overlap ? r.fridayLunch.end : r.lunchEnd;
+  plan.steps.push({
+    start: lStart, end: lEnd, emoji: '🍱', title: '점심',
+    sub: r.lunchBring, tone: 'butter', kind: 'lunch', need: true,
+    badge: overlap ? r.fridayLunch.badge : ''
+  });
+  plan.summary.push('점심 ' + lStart);
 
-  /* 오늘의 수업 카드 */
-  if (todayBox) {
-    if (beforeStart && startInfo && firstItem) {
-      todayBox.innerHTML =
-        '<div class="vac-today-card is-upcoming tone-' + firstItem.tone + '">' +
-          '<div class="vt-head">' +
-            '<span class="vt-chip">📅 ' + esc(vacStartLong(startInfo)) + ' 시작 · D-' + startInfo.diffDays + '</span>' +
-            '<span class="vt-live">시작 전</span>' +
-          '</div>' +
-          '<div class="vt-main">' +
-            '<span class="vt-ico" aria-hidden="true">' + esc(firstItem.emoji) + '</span>' +
-            '<div class="vt-text">' +
-              '<strong class="vt-name">첫 수업 · ' + esc(VAC_DAY_FULL[firstItem.day]) + '</strong>' +
-              '<span class="vt-time">' + esc(firstItem.name + ' · ' + vacRange(firstItem)) + '</span>' +
-            '</div>' +
-          '</div>' +
-          '<p class="vt-state">' + esc(vacBeforeStartText(startInfo)) + '</p>' +
-        '</div>';
-    } else if (todayItem) {
-      todayBox.innerHTML =
-        '<div class="vac-today-card tone-' + todayItem.tone + '">' +
-          '<div class="vt-head">' +
-            '<span class="vt-chip">오늘 · ' + VAC_DAY_FULL[dow] + '</span>' +
-            '<span class="vt-live' + (vacIsNow(todayItem) ? ' is-now' : '') + '">' + (vacIsNow(todayItem) ? '지금 수업 중' : '오늘의 수업') + '</span>' +
-          '</div>' +
-          '<div class="vt-main">' +
-            '<span class="vt-ico" aria-hidden="true">' + esc(todayItem.emoji) + '</span>' +
-            '<div class="vt-text">' +
-              '<strong class="vt-name">' + esc(todayItem.name) + '</strong>' +
-              '<span class="vt-time">' + esc(vacRange(todayItem)) + '</span>' +
-            '</div>' +
-          '</div>' +
-          '<p class="vt-state">' + esc(vacTodayState(todayItem)) + '</p>' +
-        '</div>';
-    } else {
-      const nx = next ? next.item : null;
-      todayBox.innerHTML =
-        '<div class="vac-today-card is-off">' +
-          '<div class="vt-head"><span class="vt-chip">오늘 · ' + VAC_DAY_FULL[dow] + '</span></div>' +
-          '<div class="vt-main">' +
-            '<span class="vt-ico" aria-hidden="true">🎉</span>' +
-            '<div class="vt-text">' +
-              '<strong class="vt-name">오늘은 수업이 없어요</strong>' +
-              '<span class="vt-time">주말에는 푹 쉬어요! 🌿</span>' +
-            '</div>' +
-          '</div>' +
-          (nx ? '<p class="vt-state">다음 수업은 ' + esc(nx.label + '요일 ' + nx.name + ' · ' + vacRange(nx)) + '</p>' : '') +
-        '</div>';
-    }
+  /* 4) 오후 — 피아노 15:00 · 태권도 16:00 */
+  const pianoOn = !exc || exc.piano !== false;
+  const tkdOn = !exc || exc.tkd !== false;
+  if (pianoOn) {
+    plan.steps.push({
+      start: r.afternoonStart, end: r.afternoonEnd, emoji: '🏫', title: '돌봄교실',
+      sub: r.afternoonEnd + ' 피아노 이동 · 하교봉사자 인솔(' + r.escortStart + '~' + r.escortEnd + ')',
+      tone: 'mint', kind: 'care'
+    });
+    plan.steps.push({
+      start: r.pianoTime, emoji: '🎹', title: r.pianoName,
+      sub: '음악숲피아노 · 하교봉사자 인솔 이동', tone: 'lav', kind: 'piano'
+    });
+    plan.summary.push('피아노 ' + r.pianoTime);
+  } else {
+    plan.steps.push({
+      start: r.afternoonStart, end: r.snackStart, emoji: '🏫', title: '돌봄교실',
+      sub: '간식 시간까지 돌봄', tone: 'mint', kind: 'care'
+    });
+    plan.steps.push({
+      start: r.pianoTime, emoji: '🎹', title: '피아노 휴원',
+      sub: '학원 방학이에요', tone: 'lav', kind: 'piano', muted: true
+    });
+    plan.steps.push({
+      start: r.snackStart, end: r.snackEnd, emoji: '🍪', title: '간식·휴식',
+      sub: '돌봄교실 간식 ' + r.snackStart + '~' + r.snackEnd, tone: 'butter', kind: 'snack'
+    });
+    plan.summary.push('피아노 휴원');
   }
-
-  /* 월~금 시간표 */
-  if (list) {
-    list.innerHTML = vacationData.days.map(function (d) {
-      const on = !beforeStart && d.day === dow;
-      return '<li class="vac-day tone-' + d.tone + (on ? ' is-today' : '') + '"' + (on ? ' aria-current="date"' : '') + '>' +
-        '<span class="vd-day">' + esc(d.label) + '</span>' +
-        '<span class="vd-emoji" aria-hidden="true">' + esc(d.emoji) + '</span>' +
-        '<span class="vd-info">' +
-          '<span class="vd-name">' + esc(d.name) + '</span>' +
-          '<span class="vd-time">' + esc(vacRange(d)) + '</span>' +
-        '</span>' +
-        (on ? '<span class="vd-tag">오늘</span>' : '') +
-      '</li>';
-    }).join('');
+  if (tkdOn) {
+    plan.steps.push({
+      start: r.tkdTime, emoji: '🥋', title: r.tkdName,
+      sub: '태권도장', tone: 'sky', kind: 'tkd'
+    });
+    plan.summary.push('태권도 ' + r.tkdTime);
+  } else {
+    plan.steps.push({
+      start: r.tkdTime, emoji: '🥋', title: '태권도 방학',
+      sub: '겨울방학 중이에요', tone: 'sky', kind: 'tkd', muted: true
+    });
+    plan.summary.push('태권도 방학');
   }
-
-  if (foot) {
-    const parts = [];
-    const stamp = lunchUpdatedText(vacationData.updatedAt);
-    if (stamp) parts.push(stamp);
-    if (vacationData.note) parts.push(vacationData.note);
-    foot.hidden = !parts.length;
-    foot.textContent = parts.join(' · ');
-  }
-
-  /* 홈 화면 미리보기 카드 */
-  if (card) {
-    const dayEl = document.getElementById('vacPreviewDay');
-    const classEl = document.getElementById('vacPreviewClass');
-    const nextEl = document.getElementById('vacPreviewNext');
-    if (beforeStart && startInfo && firstItem) {
-      const ldays = [vacationData.days[0].label, vacationData.days[vacationData.days.length - 1].label];
-      const span = ldays[0] === ldays[1] ? ldays[0] : ldays[0] + '~' + ldays[1];
-      if (dayEl) dayEl.textContent = vacStartShort(startInfo) + ' 시작 · D-' + startInfo.diffDays;
-      if (classEl) classEl.textContent = '첫 수업: ' + firstItem.emoji + ' ' + firstItem.name + ' · ' + vacRange(firstItem);
-      if (nextEl) {
-        nextEl.hidden = false;
-        nextEl.textContent = startInfo.diffDays === 1
-          ? '🌙 내일부터 시작해요 · ' + span + ' 시간표 미리보기'
-          : '📋 주중 시간표 미리보기 · ' + span + ' ' + vacationData.days.length + '개 수업';
-      }
-    } else {
-      if (dayEl) dayEl.textContent = VAC_DAY_FULL[dow];
-      if (classEl) {
-        classEl.textContent = todayItem
-          ? todayItem.emoji + ' ' + todayItem.name + ' · ' + vacRange(todayItem)
-          : '오늘은 수업이 없어요 🎉';
-      }
-      if (nextEl) {
-        const t = vacNextText(next);
-        nextEl.hidden = !t;
-        nextEl.textContent = t;
-      }
-    }
-    card.hidden = false;
-  }
-
-  renderPiano();
-  renderTkd();
+  return plan;
 }
 
-function vacIsNow(item) {
-  const d = new Date();
-  const mins = d.getHours() * 60 + d.getMinutes();
-  return mins >= vacMins(item.start, 0) && mins < vacMins(item.end, 0);
+function renderVacExceptions(todayISO) {
+  const box = document.getElementById('vacExceptions');
+  if (!box) return;
+  const exs = (vacationData && vacationData.exceptions) ? vacationData.exceptions : [];
+  if (!exs.length) {
+    box.innerHTML = '<p class="vx-empty">휴원·예외 날짜가 없어요.</p>';
+    return;
+  }
+  let h = '<p class="vx-lead">12/28(월)은 정상 운영이에요. 아래 날짜만 달라요!</p>';
+  h += '<ul class="vx-list">' + exs.map(function (e) {
+    let tone = 'mint';
+    if (e.holiday) tone = 'pink';
+    else if (!e.piano && !e.tkd) tone = 'peach';
+    else if (!e.piano) tone = 'butter';
+    else if (!e.tkd) tone = 'sky';
+    const on = e.date === todayISO;
+    return '<li class="vx-row tone-' + tone + (on ? ' is-today' : '') + '">' +
+      '<span class="vx-date">' + esc(vacDateLabel(e.date, true)) + '</span>' +
+      '<span class="vx-main">' +
+        '<b>' + esc(e.summary || '안내') + '</b>' +
+        (e.note ? '<span>' + esc(e.note) + '</span>' : '') +
+      '</span>' +
+      (on ? '<span class="vx-today">오늘</span>' : '') +
+    '</li>';
+  }).join('') + '</ul>';
+  h += '<p class="vx-foot">1/5(화)부터는 피아노·태권도 모두 정상 루틴이에요.</p>';
+  box.innerHTML = h;
+}
+
+function renderVacCare() {
+  const box = document.getElementById('vacCare');
+  if (!box) return;
+  const c = vacationData ? vacationData.care : null;
+  if (!c) {
+    box.innerHTML = '<p class="vx-empty">돌봄교실 안내가 없어요.</p>';
+    return;
+  }
+  const period = (c.periodStart && c.periodEnd)
+    ? vacDateLabel(c.periodStart, true) + ' ~ ' + vacDateLabel(c.periodEnd, true)
+    : '';
+  let h = '<ul class="vc-list">';
+  if (period) {
+    h += '<li class="vc-item tone-mint"><span class="vc-ico" aria-hidden="true">📅</span><span class="vc-info"><span class="vc-label">운영 기간</span><span class="vc-value">' + esc(period) + '</span></span></li>';
+  }
+  h += '<li class="vc-item tone-sky"><span class="vc-ico" aria-hidden="true">⏰</span><span class="vc-info"><span class="vc-label">운영 시간</span><span class="vc-value">' + esc(c.hoursStart + ' ~ ' + c.hoursEnd) + '</span></span></li>';
+  if (c.lunch) {
+    h += '<li class="vc-item tone-butter"><span class="vc-ico" aria-hidden="true">🍱</span><span class="vc-info"><span class="vc-label">점심</span><span class="vc-value">' + esc(c.lunch) + '</span></span></li>';
+  }
+  if (c.snack) {
+    h += '<li class="vc-item tone-butter"><span class="vc-ico" aria-hidden="true">🍪</span><span class="vc-info"><span class="vc-label">간식·휴식</span><span class="vc-value">' + esc(c.snack) + '</span></span></li>';
+  }
+  if (c.escort) {
+    h += '<li class="vc-item tone-lav"><span class="vc-ico" aria-hidden="true">🚸</span><span class="vc-info"><span class="vc-label">하교 봉사자</span><span class="vc-value">' + esc(c.escort) + '</span></span></li>';
+  }
+  h += '</ul>';
+  if (c.arrive) h += '<p class="vc-note">🚪 ' + esc(c.arrive) + '</p>';
+  if (c.escortNote) h += '<p class="vc-note">🚌 ' + esc(c.escortNote) + '</p>';
+  if (c.bring) h += '<p class="vc-bring">※ ' + esc(c.bring) + '</p>';
+  box.innerHTML = h;
+}
+
+/* ---------- 방학 급식 식단표 ---------- */
+function normalizeVacationLunch(json) {
+  if (!json || !Array.isArray(json.weeks)) return null;
+  const weeks = json.weeks.map(function (w) {
+    const days = (Array.isArray(w.days) ? w.days : []).filter(function (d) {
+      return d && vacParseYMD(d.date);
+    }).map(function (d) {
+      return {
+        date: vacPadYMD(d.date),
+        menu: (Array.isArray(d.menu) ? d.menu : []).map(function (m) { return String(m); }).filter(Boolean),
+        main: d.main ? String(d.main) : '',
+        special: d.special ? String(d.special) : '',
+        note: d.note ? String(d.note) : ''
+      };
+    });
+    return { start: vacPadYMD(w.start) || (days[0] ? days[0].date : ''), days: days };
+  }).filter(function (w) { return w.days.length; });
+  if (!weeks.length) return null;
+  const periods = (Array.isArray(json.periods) ? json.periods : []).filter(function (p) {
+    return p && p.label && vacPadYMD(p.start) && vacPadYMD(p.end);
+  }).map(function (p) {
+    return { id: String(p.id || p.label), label: String(p.label), start: vacPadYMD(p.start), end: vacPadYMD(p.end) };
+  });
+  return {
+    title: json.title ? String(json.title) : '돌봄교실 식단표',
+    updatedAt: json.updatedAt || '',
+    note: json.note ? String(json.note) : '개인수저와 물을 꼭 준비해 주세요',
+    headerNote: json.headerNote ? String(json.headerNote) : '',
+    periods: periods,
+    weeks: weeks
+  };
+}
+
+function vlPeriodFor(iso) {
+  if (!vacationLunch) return null;
+  return vacationLunch.periods.filter(function (p) { return iso >= p.start && iso <= p.end; })[0] || null;
+}
+
+function vlSyncDefaults() {
+  if (!vacationLunch || !vacationLunch.weeks.length) return;
+  const todayISO = vacISO(new Date());
+  if (vlWeekIdx < 0 || vlWeekIdx >= vacationLunch.weeks.length) {
+    let wi = -1;
+    vacationLunch.weeks.forEach(function (w, i) {
+      if (w.days.some(function (d) { return d.date === todayISO; })) wi = i;
+    });
+    if (wi < 0) wi = 0;
+    vlWeekIdx = wi;
+    const w = vacationLunch.weeks[wi];
+    const hit = w.days.filter(function (d) { return d.date === todayISO; })[0];
+    vlDate = hit ? hit.date : w.days[0].date;
+  }
+  const week = vacationLunch.weeks[vlWeekIdx];
+  if (!week.days.some(function (d) { return d.date === vlDate; })) vlDate = week.days[0].date;
+}
+
+function renderVacationLunch() {
+  const box = document.getElementById('vacLunch');
+  if (!box) return;
+  if (!vacationLunch) {
+    box.innerHTML = '<p class="vx-empty">식단표를 불러오지 못했어요.</p>';
+    return;
+  }
+  vlSyncDefaults();
+  const weeks = vacationLunch.weeks;
+  const week = weeks[vlWeekIdx];
+  const day = week.days.filter(function (d) { return d.date === vlDate; })[0] || week.days[0];
+  const todayISO = vacISO(new Date());
+
+  let h = '<p class="vl-bring"><span aria-hidden="true">🥄💧</span> ※ ' + esc(vacationLunch.note) + '</p>';
+
+  h += '<div class="vl-weeks" role="tablist" aria-label="주 선택">' + weeks.map(function (wk, i) {
+    const on = i === vlWeekIdx;
+    const first = wk.days[0].date, last = wk.days[wk.days.length - 1].date;
+    const label = vacDateLabel(first, false) + '~' + vacDateLabel(last, false);
+    return '<button type="button" class="vl-wk' + (on ? ' is-on' : '') + '" role="tab" aria-selected="' + (on ? 'true' : 'false') + '" data-vl-week="' + i + '">' + esc(label) + '</button>';
+  }).join('') + '</div>';
+
+  h += '<div class="vl-days" role="tablist" aria-label="요일 선택">' + week.days.map(function (d) {
+    const on = d.date === day.date;
+    const dt = vacParseYMD(d.date);
+    const isToday = d.date === todayISO;
+    return '<button type="button" class="vl-day' + (on ? ' is-on' : '') + (isToday ? ' is-today' : '') + '" role="tab" aria-selected="' + (on ? 'true' : 'false') + '" data-vl-day="' + esc(d.date) + '">' +
+      '<b>' + esc(VAC_DAY_SHORT[dt ? dt.getDay() : 0]) + '</b>' +
+      '<span>' + esc(vacDateLabel(d.date, false)) + '</span>' +
+    '</button>';
+  }).join('') + '</div>';
+
+  const period = vlPeriodFor(day.date);
+  const isSpecialOnly = !day.menu.length && !!day.special;
+  h += '<div class="vl-card' + (isSpecialOnly ? ' is-special' : '') + '">';
+  h += '<div class="vl-head"><strong>' + esc(vacDateLabel(day.date, true)) + '</strong>' +
+    (period ? '<span class="vl-period">' + esc(period.label) + '</span>' : '') + '</div>';
+  if (day.menu.length) {
+    h += '<ul class="vl-menu">' + day.menu.map(function (m) {
+      return '<li' + (m === day.main ? ' class="is-main"' : '') + '>' + esc(m) + '</li>';
+    }).join('') + '</ul>';
+    if (day.special) {
+      h += '<p class="vl-special-note">🎒 ' + esc(day.special) + (day.note ? ' · ' + esc(day.note) : '') + '</p>';
+    }
+  } else if (day.special) {
+    h += '<div class="vl-special"><span class="vl-special-ico" aria-hidden="true">' + (day.special === '신정' ? '🎉' : '🎒') + '</span>' +
+      '<strong>' + esc(day.special) + '</strong>' +
+      (day.note ? '<em>' + esc(day.note) + '</em>' : '') + '</div>';
+  }
+  h += '</div>';
+
+  if (vacationLunch.headerNote) h += '<p class="vl-headnote">🚌 ' + esc(vacationLunch.headerNote) + '</p>';
+  h += '<p class="vl-foot">※ ' + esc(vacationLunch.note) + '</p>';
+  box.innerHTML = h;
 }
 
 function readInlineVacation() {
   const el = document.getElementById('vacationData');
+  if (!el) return null;
+  try { return JSON.parse(el.textContent); } catch (e) { return null; }
+}
+
+function readInlineVacationLunch() {
+  const el = document.getElementById('vacationLunchData');
   if (!el) return null;
   try { return JSON.parse(el.textContent); } catch (e) { return null; }
 }
@@ -1262,6 +1465,181 @@ async function loadVacation() {
     /* 파일을 못 읽어도 인라인 시간표는 그대로 보여요 */
   }
   renderVacation();
+}
+
+async function loadVacationLunch() {
+  vacationLunch = normalizeVacationLunch(readInlineVacationLunch());
+  renderVacationLunch();
+  try {
+    const res = await fetch('./data/vacation-lunch.json?t=' + Date.now(), { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const json = normalizeVacationLunch(await res.json());
+    if (!json) throw new Error('empty vacation lunch data');
+    vacationLunch = json;
+  } catch (e) {
+    /* 파일을 못 읽어도 인라인 식단표는 그대로 보여요 */
+  }
+  renderVacationLunch();
+}
+
+function renderVacation() {
+  const card = document.getElementById('vacPreviewCard');
+  const banner = document.getElementById('vacBanner');
+  const pills = document.getElementById('vacPills');
+  const dayView = document.getElementById('vacDayView');
+  const foot = document.getElementById('vacFoot');
+
+  if (!vacationData) {
+    if (card) card.hidden = true;
+    if (banner) banner.hidden = true;
+    if (pills) pills.innerHTML = '';
+    if (dayView) dayView.innerHTML = '<p class="vac-empty">시간표를 불러오지 못했어요. 잠시 뒤 다시 새로 고쳐 볼까요? 🗓️</p>';
+    if (foot) foot.hidden = true;
+    renderPiano();
+    renderTkd();
+    return;
+  }
+
+  const nowD = new Date();
+  const today = new Date(nowD.getFullYear(), nowD.getMonth(), nowD.getDate());
+  const todayISO = vacISO(today);
+  const todayDow = nowD.getDay();
+  const startInfo = vacStartInfo();
+  const beforeStart = !!(startInfo && startInfo.before);
+  const endDate = vacationData.endDate ? vacParseYMD(vacationData.endDate) : null;
+  const inVacation = !!(startInfo && !startInfo.before && (!endDate || today <= endDate));
+  const firstItem = vacFirstItem();
+  const next = beforeStart ? null : vacNextItem();
+  const todayItem = (inVacation && todayDow >= 1 && todayDow <= 5) ? vacTodayItem() : null;
+
+  /* 고른 요일: 처음엔 오늘 요일(방학 중 평일), 아니면 월요일 */
+  if (!vacSelectedDay || !vacationData.days.some(function (d) { return d.day === vacSelectedDay; })) {
+    vacSelectedDay = (inVacation && todayDow >= 1 && todayDow <= 5) ? todayDow : 1;
+    if (!vacationData.days.some(function (d) { return d.day === vacSelectedDay; })) vacSelectedDay = vacationData.days[0].day;
+  }
+  const selected = vacationData.days.filter(function (d) { return d.day === vacSelectedDay; })[0] || vacationData.days[0];
+
+  /* 시작 전 안내 배너 */
+  if (banner) {
+    if (beforeStart && startInfo && firstItem) {
+      banner.hidden = false;
+      banner.innerHTML = '<span class="vb-chip">📅 ' + esc(vacStartLong(startInfo)) + ' 시작 · D-' + startInfo.diffDays + '</span>' +
+        '<span class="vb-text">' + esc(vacBeforeStartText(startInfo)) + '</span>';
+    } else {
+      banner.hidden = true;
+      banner.innerHTML = '';
+    }
+  }
+
+  /* 요일 선택 칩 (월~금) */
+  if (pills) {
+    pills.innerHTML = vacationData.days.map(function (d) {
+      const on = d.day === selected.day;
+      const isToday = inVacation && d.day === todayDow;
+      return '<button type="button" class="vac-pill tone-' + d.tone + (on ? ' is-on' : '') + '" role="tab" aria-selected="' + (on ? 'true' : 'false') + '" data-vac-day="' + d.day + '">' +
+        '<span class="vp-day">' + esc(d.label) + '</span>' +
+        '<span class="vp-time">' + esc(d.start) + '</span>' +
+        (isToday ? '<span class="vp-today">오늘</span>' : '') +
+      '</button>';
+    }).join('');
+  }
+
+  /* 고른 요일 하루 카드 */
+  if (dayView) {
+    const isTodaySel = inVacation && selected.day === todayDow;
+    const exc = isTodaySel ? vacExceptionFor(todayISO) : null;
+    const plan = vacBuildPlan(selected, exc);
+
+    let html = '<div class="vac-day-card tone-' + selected.tone + (isTodaySel ? ' is-today' : '') + '">';
+    html += '<div class="vdc-head">' +
+      '<span class="vt-chip">' + esc(selected.emoji) + ' ' + esc(VAC_DAY_FULL[selected.day]) + '</span>' +
+      (isTodaySel
+        ? '<span class="vt-live is-now">오늘 · ' + esc(vacDateLabel(todayISO, true)) + '</span>'
+        : '<span class="vt-live">' + (beforeStart ? '방학 미리보기' : '주간 일정') + '</span>') +
+    '</div>';
+
+    if (plan.holiday) {
+      html += '<div class="vdc-holiday">' +
+        '<span class="vh-ico" aria-hidden="true">🎉</span>' +
+        '<div><strong>' + esc(exc.summary || '휴무') + '</strong>' +
+        (exc.note ? '<span>' + esc(exc.note) + '</span>' : '') + '</div>' +
+      '</div>';
+    } else {
+      html += '<div class="vdc-sum" aria-label="하루 요약">' + plan.summary.map(function (s, i) {
+        return (i ? '<i aria-hidden="true">→</i>' : '') + '<span>' + esc(s) + '</span>';
+      }).join('') + '</div>';
+
+      if (exc && exc.summary) {
+        html += '<div class="vdc-alert tone-peach"><span aria-hidden="true">📌</span> 오늘은 ' + esc(exc.summary) + (exc.note ? ' · ' + esc(exc.note) : '') + '</div>';
+      }
+
+      html += '<ol class="vdc-tl">' + plan.steps.map(function (st) {
+        return '<li class="vdc-step tone-' + st.tone + (st.muted ? ' is-muted' : '') + '">' +
+          '<span class="vs-time"><b>' + esc(st.start) + '</b>' + (st.end ? '<em>~' + esc(st.end) + '</em>' : '') + '</span>' +
+          '<span class="vs-rail" aria-hidden="true"><i class="vs-dot"></i></span>' +
+          '<span class="vs-body">' +
+            '<span class="vs-title"><span class="vs-ico" aria-hidden="true">' + esc(st.emoji) + '</span>' + esc(st.title) + '</span>' +
+            (st.sub ? '<span class="vs-sub' + (st.need ? ' is-need' : '') + '">' + esc(st.sub) + '</span>' : '') +
+            (st.badge ? '<span class="vs-badge">⏰ ' + esc(st.badge) + '</span>' : '') +
+          '</span>' +
+        '</li>';
+      }).join('') + '</ol>';
+    }
+
+    html += '<p class="vdc-hint">' + ((selected.day === 1 && !exc)
+      ? '월요일은 <b>09:30</b> 등교! 음악줄넘기는 09:30~11:00이에요.'
+      : '휴원·예외 날짜는 아래 <b>📅</b> 에서 확인해요.') + '</p>';
+
+    html += '</div>';
+    dayView.innerHTML = html;
+  }
+
+  renderVacExceptions(todayISO);
+  renderVacCare();
+
+  if (foot) {
+    const parts = [];
+    const stamp = lunchUpdatedText(vacationData.updatedAt);
+    if (stamp) parts.push(stamp);
+    if (vacationData.note) parts.push(vacationData.note);
+    foot.hidden = !parts.length;
+    foot.textContent = parts.join(' · ');
+  }
+
+  /* 홈 화면 미리보기 카드 */
+  if (card) {
+    const dayEl = document.getElementById('vacPreviewDay');
+    const classEl = document.getElementById('vacPreviewClass');
+    const nextEl = document.getElementById('vacPreviewNext');
+    if (beforeStart && startInfo && firstItem) {
+      const ldays = [vacationData.days[0].label, vacationData.days[vacationData.days.length - 1].label];
+      const span = ldays[0] === ldays[1] ? ldays[0] : ldays[0] + '~' + ldays[1];
+      if (dayEl) dayEl.textContent = vacStartShort(startInfo) + ' 시작 · D-' + startInfo.diffDays;
+      if (classEl) classEl.textContent = '첫 수업: ' + firstItem.label + ' ' + firstItem.start + ' ' + firstItem.name;
+      if (nextEl) {
+        nextEl.hidden = false;
+        nextEl.textContent = startInfo.diffDays === 1
+          ? '🌙 내일부터 시작해요 · ' + span + ' 하루 일정 미리보기'
+          : '📋 하루 일정·급식표 보기 · ' + span + ' ' + vacationData.days.length + '개 수업';
+      }
+    } else {
+      if (dayEl) dayEl.textContent = VAC_DAY_FULL[todayDow];
+      if (classEl) {
+        classEl.textContent = todayItem
+          ? todayItem.emoji + ' ' + todayItem.name + ' · ' + vacRange(todayItem)
+          : '오늘은 수업이 없어요 🎉';
+      }
+      if (nextEl) {
+        const t = vacNextText(next);
+        nextEl.hidden = !t;
+        nextEl.textContent = t;
+      }
+    }
+    card.hidden = false;
+  }
+
+  renderPiano();
+  renderTkd();
 }
 
 /* ---------- 마일스톤 & 폭죽 ---------- */
@@ -1608,6 +1986,45 @@ function bind() {
     else if (e.key === 'Enter') { submitGate(); }
   });
 
+  // 방학 시간표: 요일 선택 칩 (월~금)
+  const vacPills = document.getElementById('vacPills');
+  if (vacPills) {
+    vacPills.addEventListener('click', function (e) {
+      const b = e.target.closest('[data-vac-day]');
+      if (!b) return;
+      vacSelectedDay = Number(b.dataset.vacDay);
+      renderVacation();
+      const nb = vacPills.querySelector('[data-vac-day="' + vacSelectedDay + '"]');
+      if (nb && nb.focus) nb.focus();
+    });
+  }
+
+  // 방학 급식 식단표: 주·요일 선택
+  const vacLunchBox = document.getElementById('vacLunch');
+  if (vacLunchBox) {
+    vacLunchBox.addEventListener('click', function (e) {
+      const wb = e.target.closest('[data-vl-week]');
+      if (wb) {
+        vlWeekIdx = Number(wb.dataset.vlWeek);
+        const wk = vacationLunch && vacationLunch.weeks[vlWeekIdx];
+        if (wk) vlDate = wk.days[0].date;
+        renderVacationLunch();
+        return;
+      }
+      const db = e.target.closest('[data-vl-day]');
+      if (db) {
+        vlDate = db.dataset.vlDay;
+        if (vacationLunch) {
+          const idx = vacationLunch.weeks.findIndex(function (w) {
+            return w.days.some(function (d) { return d.date === vlDate; });
+          });
+          if (idx >= 0) vlWeekIdx = idx;
+        }
+        renderVacationLunch();
+      }
+    });
+  }
+
   // 아이디어
   document.getElementById('ideaForm').addEventListener('submit', function (e) {
     e.preventDefault();
@@ -1757,6 +2174,7 @@ function boot() {
   renderAll();
   loadLunch();
   loadVacation();
+  loadVacationLunch();
   setSync('');
 
   /* 방학 시간표의 '지금 수업 중 / N분 뒤 시작' 안내를 1분마다 새로 맞춰요 */

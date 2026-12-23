@@ -47,14 +47,22 @@ Star님의 피클 **차차**와 순둥이의 피클 **순둥이 피클**이 함�
 index.html            화면 (탭 6개: 비서실 / 쪽지함 / 미션 / 급식 / 방학 시간표 / 가족 코너) — CSS·JS·시간표 JSON 인라인 빌드 결과물
 styles.css            파스텔 2D 방, 캐릭터, 반응형 스타일
 app.js                상태·저장·실시간 동기화 (localStorage ↔ Apps Script)
-build.py              styles.css·app.js·data/vacation-schedule.json을 index.html/standalone.html에 인라인
+build.py              styles.css·app.js·data/vacation-schedule.json·data/vacation-lunch.json을 index.html/standalone.html에 인라인
 apps-script/Code.gs   Google Sheets JSON API (GET/POST)
 data/lunch.json       오늘·내일 급식 메뉴
-data/vacation-schedule.json  방학 시간표 (startDate 시작일, 월~금 수업 이름·시간)
+data/vacation-schedule.json  방학 시간표 (startDate 시작일, 월~금 수업 이름·시간, 하루 루틴·돌봄 안내·휴원 예외)
+data/vacation-lunch.json     방학 급식 식단표 (주별·날짜별 메뉴, 방학 기간)
 ```
 
 - `data/vacation-schedule.json`의 `pianoNotice`(선택)는 방학 시간표 탭 아래 **🎹 음악숲피아노 1월 안내** 카드로 보여요. `items`(라벨·값·메모), `open.hours`(요일·시간), `open.warn`, `foot`을 담고, 값이 없으면 카드는 통째로 숨겨집니다. 학원 안내에는 실명·계좌번호·원비 날짜 같은 개인정보를 넣지 않아요.
 - `data/vacation-schedule.json`의 `tkdNotice`(선택)는 그 아래 **🥋 태권도장 겨울방학 안내** 카드로 보여요. `items`(라벨·값·메모)와 `foot`을 담고, 값이 없으면 카드는 통째로 숨겨집니다. 도장 이름·관장님 성함 같은 개인정보는 넣지 않고 `태권도장`으로만 적어요.
+
+- 방학 시간표 탭은 맨 위 **월~금 요일 칩**으로 하루를 골라 한 장의 카드(요약 줄 + 세로 타임라인)로 보여 주고, 그 아래 안내는 모두 접힌 `<details>` 칸으로 두어 세로로 길지 않아요.
+  - `routine`: 하루 공통 시간(점심·오후 돌봄·피아노·태권도·간식·하교봉사자). `fridayLunch`는 금요일 방과후가 점심과 겹칠 때의 점심 시간과 안내 배지.
+  - `care`: **🏫 돌봄교실 운영 시간 안내** 칸(운영 기간·시간·점심·간식·하교 봉사자·등교·차량 인솔·개인수저와 물).
+  - `exceptions`: **📅 휴원·예외 날짜 보기** 칸. 날짜별로 `piano:false`(피아노 휴원), `tkd:false`(태권도 방학), `holiday:true`(전체 휴무)를 적으면 그날(오늘일 때) 타임라인에 그대로 반영돼요.
+  - `pianoNotice`·`tkdNotice`는 각각 **🎹 음악숲피아노 1월 안내**, **🥋 태권도장 겨울방학 안내** 접기 칸으로 들어가고, 값이 없으면 칸이 통째로 숨겨집니다.
+- `data/vacation-lunch.json`은 **🍱 방학 급식 식단표** 접기 칸에 주·요일 선택으로 보여요. `note`(개인수저와 물 안내), `headerNote`(학원 차량 인솔), `periods`(방학 기간), `weeks[].days[]`(날짜별 `menu`·`main`, 휴일·행사는 `special`/`note`)를 담고, `python3 build.py`가 `index.html` 안에도 함께 인라인해요.
 
 - `startDate`(예: `"2026-12-28"`)가 오늘보다 뒤면 홈 미리보기 카드와 시간표 탭 위 카드에 `12/28(월) 시작 · D-6` 카운트다운과 첫 수업 안내만 보여 주고, 오늘 요일 강조·수업 상태 문구는 띄우지 않습니다. 시작일 당일부터 기존처럼 오늘 요일 강조와 수업 전/중/후 상태가 켜집니다.
 
