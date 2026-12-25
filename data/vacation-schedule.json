@@ -2,14 +2,34 @@
   "title": "겨울방학 시간표",
   "startDate": "2026-12-28",
   "endDate": "2027-01-27",
-  "updatedAt": "2026-12-23T16:30:00+09:00",
+  "updatedAt": "2026-12-25T22:30:00+09:00",
   "note": "",
   "days": [
-    { "day": 1, "label": "월", "name": "음악줄넘기", "start": "09:30", "end": "11:00", "emoji": "🤸", "tone": "pink" },
-    { "day": 2, "label": "화", "name": "창의큐브", "start": "09:30", "end": "11:00", "emoji": "🧩", "tone": "sky" },
-    { "day": 3, "label": "수", "name": "미니어처", "start": "10:00", "end": "11:40", "emoji": "🏡", "tone": "butter" },
-    { "day": 4, "label": "목", "name": "창의미술", "start": "10:00", "end": "11:40", "emoji": "🎨", "tone": "mint" },
-    { "day": 5, "label": "금", "name": "방송댄스", "start": "11:10", "end": "12:40", "emoji": "💃", "tone": "lav" }
+    { "day": 1, "label": "월", "name": "음악줄넘기", "start": "09:30", "end": "11:00", "emoji": "🤸", "tone": "pink", "place": "별관4층 다목적실 · A반" },
+    { "day": 2, "label": "화", "name": "창의큐브", "start": "09:30", "end": "11:00", "emoji": "🧩", "tone": "sky", "place": "꿈이랑3층 진로활동실" },
+    { "day": 3, "label": "수", "name": "미니어처", "start": "10:00", "end": "11:40", "emoji": "🏡", "tone": "butter", "place": "본관3층 특별4" },
+    { "day": 4, "label": "목", "name": "창의미술", "start": "10:00", "end": "11:40", "emoji": "🎨", "tone": "mint", "place": "본관3층 특별4" },
+    {
+      "day": 5,
+      "label": "금",
+      "name": "방송댄스",
+      "start": "11:10",
+      "end": "12:40",
+      "emoji": "💃",
+      "tone": "lav",
+      "place": "별관4층 다목적실 · B반",
+      "extraClasses": [
+        {
+          "name": "동화나라 탐구왕",
+          "start": "10:00",
+          "end": "11:40",
+          "emoji": "📖",
+          "tone": "butter",
+          "sub": "10:00 등교 · 맞춤형교실(본관3층 특별4)",
+          "badge": "방송댄스(11:10)와 30분 겹침 · 확인 필요"
+        }
+      ]
+    }
   ],
   "routine": {
     "lunch": { "start": "12:00", "end": "13:00" },

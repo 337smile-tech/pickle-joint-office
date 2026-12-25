@@ -923,7 +923,21 @@ function normalizeVacation(json) {
       start: vacPadTime(d.start),
       end: vacPadTime(d.end),
       emoji: d.emoji || '🗓️',
-      tone: VAC_TONES.indexOf(d.tone) >= 0 ? d.tone : VAC_TONES[i % VAC_TONES.length]
+      tone: VAC_TONES.indexOf(d.tone) >= 0 ? d.tone : VAC_TONES[i % VAC_TONES.length],
+      place: d.place ? String(d.place) : '',
+      extraClasses: Array.isArray(d.extraClasses) ? d.extraClasses.filter(function (c) {
+        return c && c.name && /^\d{1,2}:\d{2}$/.test(String(c.start)) && /^\d{1,2}:\d{2}$/.test(String(c.end));
+      }).map(function (c, j) {
+        return {
+          name: String(c.name),
+          start: vacPadTime(c.start),
+          end: vacPadTime(c.end),
+          emoji: c.emoji || '📘',
+          tone: VAC_TONES.indexOf(c.tone) >= 0 ? c.tone : VAC_TONES[(i + j + 1) % VAC_TONES.length],
+          sub: c.sub ? String(c.sub) : '',
+          badge: c.badge ? String(c.badge) : ''
+        };
+      }) : []
     };
   }).sort(function (a, b) { return a.day - b.day; });
   if (!days.length) return null;
@@ -1194,20 +1208,33 @@ function vacBuildPlan(item, exc) {
     plan.summary.push(exc.summary || '휴무');
     return plan;
   }
-  const endM = vacMins(item.end, 0);
+  const allClasses = [item].concat(item.extraClasses || []).sort(function (a, b) {
+    return vacMins(a.start, 0) - vacMins(b.start, 0);
+  });
+  const firstClass = allClasses[0];
+  const endM = Math.max.apply(null, allClasses.map(function (c) { return vacMins(c.end, 0); }));
   const lunchS = vacMins(r.lunchStart, 720);
 
-  /* 1) 방과후 수업 — 등교는 그날 수업 시작 시간에 맞춰요 */
-  plan.steps.push({
-    start: item.start, end: item.end, emoji: item.emoji, title: item.name,
-    sub: item.start + ' 등교 · 방과후', tone: item.tone, kind: 'class'
+  /* 1) 방과후·맞춤형 수업 — 등교는 그날 가장 이른 수업 시작 시간에 맞춰요 */
+  allClasses.forEach(function (cls, idx) {
+    const defaultSub = idx === 0
+      ? cls.start + ' 등교 · 방과후' + (cls.place ? '(' + cls.place + ')' : '')
+      : '방과후' + (cls.place ? '(' + cls.place + ')' : '');
+    plan.steps.push({
+      start: cls.start, end: cls.end, emoji: cls.emoji, title: cls.name,
+      sub: cls.sub || defaultSub, tone: cls.tone, kind: 'class',
+      badge: cls.badge || ''
+    });
   });
-  plan.summary.push(item.start + ' 등교');
+  plan.summary.push(firstClass.start + ' 등교');
 
   /* 2) 수업이 점심 전에 끝나면 점심까지 돌봄 (30분 이상 남을 때만) */
   if (endM < lunchS && lunchS - endM >= 30) {
+    const lastEnd = allClasses.reduce(function (best, c) {
+      return vacMins(c.end, 0) > vacMins(best, 0) ? c.end : best;
+    }, item.end);
     plan.steps.push({
-      start: item.end, end: r.lunchStart, emoji: '🏫', title: '돌봄교실',
+      start: lastEnd, end: r.lunchStart, emoji: '🏫', title: '돌봄교실',
       sub: '점심 시간까지 돌봄', tone: 'mint', kind: 'care'
     });
   }
