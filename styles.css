@@ -1043,10 +1043,10 @@ body.locked main,body.locked .tabs,body.locked .foot{visibility:hidden}
 
 /* 하루 타임라인 */
 .vdc-tl{list-style:none;margin:12px 0 0;padding:0;position:relative;z-index:1}
-.vdc-step{display:grid;grid-template-columns:50px 16px minmax(0,1fr);column-gap:7px;align-items:stretch}
-.vdc-step .vs-time{display:flex;flex-direction:column;align-items:flex-end;padding-top:9px;line-height:1.2}
-.vdc-step .vs-time b{font-family:var(--font-title);font-weight:400;font-size:14.5px;color:var(--tone-ink);letter-spacing:.1px;font-variant-numeric:tabular-nums}
-.vdc-step .vs-time em{font-style:normal;font-size:10px;color:var(--ink-faint);letter-spacing:.1px}
+.vdc-step{display:grid;grid-template-columns:68px 16px minmax(0,1fr);column-gap:7px;align-items:stretch}
+.vdc-step .vs-time{display:flex;flex-direction:column;align-items:flex-end;padding-top:9px;line-height:1.25;white-space:nowrap}
+.vdc-step .vs-time b{font-family:var(--font-title);font-weight:400;font-size:13.5px;color:var(--tone-ink);letter-spacing:.1px;font-variant-numeric:tabular-nums}
+.vdc-step .vs-time em{font-style:normal;font-size:9.5px;color:var(--ink-faint);letter-spacing:0}
 .vdc-step .vs-rail{position:relative;display:flex;justify-content:center}
 .vdc-step .vs-rail::before{content:'';position:absolute;top:0;bottom:0;width:2px;background:var(--tone-line);border-radius:2px}
 .vdc-step:first-child .vs-rail::before{top:14px}
@@ -1281,8 +1281,8 @@ body.locked main,body.locked .tabs,body.locked .foot{visibility:hidden}
   .vac-pill{padding:8px 1px 7px;border-radius:14px}
   .vac-pill .vp-day{font-size:17px}
   .vac-day-card{padding:13px 12px 12px;border-radius:20px}
-  .vdc-step{grid-template-columns:46px 14px minmax(0,1fr);column-gap:6px}
-  .vdc-step .vs-time b{font-size:13.5px}
+  .vdc-step{grid-template-columns:62px 14px minmax(0,1fr);column-gap:6px}
+  .vdc-step .vs-time b{font-size:12.5px}
   .vdc-sum{font-size:13.5px;padding:8px 10px}
   .vac-acc > summary{padding:13px 13px}
   .va-title{font-size:14.5px}

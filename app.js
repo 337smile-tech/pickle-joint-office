@@ -843,6 +843,38 @@ function vacPadTime(v) {
   return ('0' + Number(m[1])).slice(-2) + ':' + m[2];
 }
 
+/* 24시간 표기("15:00")를 한국어 12시간 표기("오후 3:00")로 변환 */
+function vacFormatTime(v) {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(String(v || '').trim());
+  if (!m) return String(v || '');
+  const h = Number(m[1]);
+  const mm = m[2];
+  const period = h < 12 ? '오전' : '오후';
+  const h12 = h % 12 === 0 ? 12 : h % 12;
+  return period + ' ' + h12 + ':' + mm;
+}
+
+function vacFormatRange(s, e) {
+  if (!s) return '';
+  if (!e) return vacFormatTime(s);
+  const ms = /^(\d{1,2}):(\d{2})$/.exec(String(s).trim());
+  const me = /^(\d{1,2}):(\d{2})$/.exec(String(e).trim());
+  if (!ms || !me) return s + ' ~ ' + e;
+  const p1 = Number(ms[1]) < 12 ? '오전' : '오후';
+  const p2 = Number(me[1]) < 12 ? '오전' : '오후';
+  const h1 = Number(ms[1]) % 12 === 0 ? 12 : Number(ms[1]) % 12;
+  const h2 = Number(me[1]) % 12 === 0 ? 12 : Number(me[1]) % 12;
+  if (p1 === p2) return p1 + ' ' + h1 + ':' + ms[2] + ' ~ ' + h2 + ':' + me[2];
+  return p1 + ' ' + h1 + ':' + ms[2] + ' ~ ' + p2 + ' ' + h2 + ':' + me[2];
+}
+
+function vacEarliestClass(item) {
+  const list = [item].concat(item.extraClasses || []).sort(function (a, b) {
+    return vacMins(a.start, 0) - vacMins(b.start, 0);
+  });
+  return list[0];
+}
+
 function vacPadYMD(s) {
   const m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(String(s || '').trim());
   if (!m) return '';
@@ -865,7 +897,7 @@ function normalizeVacRoutine(r) {
     fridayLunch: {
       start: vacPadTime(fri.start) || '12:40',
       end: vacPadTime(fri.end) || '13:00',
-      badge: fri.badge ? String(fri.badge) : '점심 12:40~ (20분·확인 권장)'
+      badge: fri.badge ? String(fri.badge) : '점심 오후 12:40~ (20분·확인 권장)'
     },
     afternoonStart: vacPadTime(ac.start) || '13:00',
     afternoonEnd: vacPadTime(ac.end) || '14:50',
@@ -885,7 +917,7 @@ function normalizeVacCare(c) {
   return {
     periodStart: vacPadYMD(c.periodStart),
     periodEnd: vacPadYMD(c.periodEnd),
-    hoursStart: vacPadTime(c.hoursStart) || '08:30',
+    hoursStart: vacPadTime(c.hoursStart) || '',
     hoursEnd: vacPadTime(c.hoursEnd) || '19:00',
     lunch: c.lunch ? String(c.lunch) : '',
     snack: c.snack ? String(c.snack) : '',
@@ -1087,7 +1119,7 @@ function renderTkd() {
 }
 
 function vacRange(item) {
-  return item.start + ' – ' + item.end;
+  return vacFormatRange(item.start, item.end);
 }
 
 /* 방학 시간표 시작일(startDate, YYYY-MM-DD). 예: 2026-12-28 */
@@ -1218,7 +1250,7 @@ function vacBuildPlan(item, exc) {
   /* 1) 방과후·맞춤형 수업 — 등교는 그날 가장 이른 수업 시작 시간에 맞춰요 */
   allClasses.forEach(function (cls, idx) {
     const defaultSub = idx === 0
-      ? cls.start + ' 등교 · 방과후' + (cls.place ? '(' + cls.place + ')' : '')
+      ? vacFormatTime(cls.start) + ' 등교 · 방과후' + (cls.place ? '(' + cls.place + ')' : '')
       : '방과후' + (cls.place ? '(' + cls.place + ')' : '');
     plan.steps.push({
       start: cls.start, end: cls.end, emoji: cls.emoji, title: cls.name,
@@ -1226,7 +1258,7 @@ function vacBuildPlan(item, exc) {
       badge: cls.badge || ''
     });
   });
-  plan.summary.push(firstClass.start + ' 등교');
+  plan.summary.push(vacFormatTime(firstClass.start) + ' 등교');
 
   /* 2) 수업이 점심 전에 끝나면 점심까지 돌봄 (30분 이상 남을 때만) */
   if (endM < lunchS && lunchS - endM >= 30) {
@@ -1248,22 +1280,22 @@ function vacBuildPlan(item, exc) {
     sub: r.lunchBring, tone: 'butter', kind: 'lunch', need: true,
     badge: overlap ? r.fridayLunch.badge : ''
   });
-  plan.summary.push('점심 ' + lStart);
+  plan.summary.push('점심 ' + vacFormatTime(lStart));
 
-  /* 4) 오후 — 피아노 15:00 · 태권도 16:00 */
+  /* 4) 오후 — 피아노 오후 3:00 · 태권도 오후 4:00 */
   const pianoOn = !exc || exc.piano !== false;
   const tkdOn = !exc || exc.tkd !== false;
   if (pianoOn) {
     plan.steps.push({
       start: r.afternoonStart, end: r.afternoonEnd, emoji: '🏫', title: '돌봄교실',
-      sub: r.afternoonEnd + ' 피아노 이동 · 하교봉사자 인솔(' + r.escortStart + '~' + r.escortEnd + ')',
+      sub: vacFormatTime(r.afternoonEnd) + ' 피아노 이동 · 하교봉사자 인솔(' + vacFormatRange(r.escortStart, r.escortEnd) + ')',
       tone: 'mint', kind: 'care'
     });
     plan.steps.push({
       start: r.pianoTime, emoji: '🎹', title: r.pianoName,
       sub: '음악숲피아노 · 하교봉사자 인솔 이동', tone: 'lav', kind: 'piano'
     });
-    plan.summary.push('피아노 ' + r.pianoTime);
+    plan.summary.push('피아노 ' + vacFormatTime(r.pianoTime));
   } else {
     plan.steps.push({
       start: r.afternoonStart, end: r.snackStart, emoji: '🏫', title: '돌봄교실',
@@ -1275,7 +1307,7 @@ function vacBuildPlan(item, exc) {
     });
     plan.steps.push({
       start: r.snackStart, end: r.snackEnd, emoji: '🍪', title: '간식·휴식',
-      sub: '돌봄교실 간식 ' + r.snackStart + '~' + r.snackEnd, tone: 'butter', kind: 'snack'
+      sub: '돌봄교실 간식 ' + vacFormatRange(r.snackStart, r.snackEnd), tone: 'butter', kind: 'snack'
     });
     plan.summary.push('피아노 휴원');
   }
@@ -1284,7 +1316,7 @@ function vacBuildPlan(item, exc) {
       start: r.tkdTime, emoji: '🥋', title: r.tkdName,
       sub: '태권도장', tone: 'sky', kind: 'tkd'
     });
-    plan.summary.push('태권도 ' + r.tkdTime);
+    plan.summary.push('태권도 ' + vacFormatTime(r.tkdTime));
   } else {
     plan.steps.push({
       start: r.tkdTime, emoji: '🥋', title: '태권도 방학',
@@ -1339,7 +1371,10 @@ function renderVacCare() {
   if (period) {
     h += '<li class="vc-item tone-mint"><span class="vc-ico" aria-hidden="true">📅</span><span class="vc-info"><span class="vc-label">운영 기간</span><span class="vc-value">' + esc(period) + '</span></span></li>';
   }
-  h += '<li class="vc-item tone-sky"><span class="vc-ico" aria-hidden="true">⏰</span><span class="vc-info"><span class="vc-label">운영 시간</span><span class="vc-value">' + esc(c.hoursStart + ' ~ ' + c.hoursEnd) + '</span></span></li>';
+  const hoursLabel = c.hoursStart
+    ? vacFormatRange(c.hoursStart, c.hoursEnd)
+    : '방과후 수업 시작 ~ ' + vacFormatTime(c.hoursEnd) + ' (아침 돌봄 미이용)';
+  h += '<li class="vc-item tone-sky"><span class="vc-ico" aria-hidden="true">⏰</span><span class="vc-info"><span class="vc-label">이용 시간</span><span class="vc-value">' + esc(hoursLabel) + '</span></span></li>';
   if (c.lunch) {
     h += '<li class="vc-item tone-butter"><span class="vc-ico" aria-hidden="true">🍱</span><span class="vc-info"><span class="vc-label">점심</span><span class="vc-value">' + esc(c.lunch) + '</span></span></li>';
   }
@@ -1566,9 +1601,10 @@ function renderVacation() {
     pills.innerHTML = vacationData.days.map(function (d) {
       const on = d.day === selected.day;
       const isToday = inVacation && d.day === todayDow;
+      const earliest = vacEarliestClass(d);
       return '<button type="button" class="vac-pill tone-' + d.tone + (on ? ' is-on' : '') + '" role="tab" aria-selected="' + (on ? 'true' : 'false') + '" data-vac-day="' + d.day + '">' +
         '<span class="vp-day">' + esc(d.label) + '</span>' +
-        '<span class="vp-time">' + esc(d.start) + '</span>' +
+        '<span class="vp-time">' + esc(vacFormatTime(earliest.start)) + '</span>' +
         (isToday ? '<span class="vp-today">오늘</span>' : '') +
       '</button>';
     }).join('');
@@ -1605,7 +1641,7 @@ function renderVacation() {
 
       html += '<ol class="vdc-tl">' + plan.steps.map(function (st) {
         return '<li class="vdc-step tone-' + st.tone + (st.muted ? ' is-muted' : '') + '">' +
-          '<span class="vs-time"><b>' + esc(st.start) + '</b>' + (st.end ? '<em>~' + esc(st.end) + '</em>' : '') + '</span>' +
+          '<span class="vs-time"><b>' + esc(vacFormatTime(st.start)) + '</b>' + (st.end ? '<em>~' + esc(vacFormatTime(st.end)) + '</em>' : '') + '</span>' +
           '<span class="vs-rail" aria-hidden="true"><i class="vs-dot"></i></span>' +
           '<span class="vs-body">' +
             '<span class="vs-title"><span class="vs-ico" aria-hidden="true">' + esc(st.emoji) + '</span>' + esc(st.title) + '</span>' +
@@ -1617,7 +1653,7 @@ function renderVacation() {
     }
 
     html += '<p class="vdc-hint">' + ((selected.day === 1 && !exc)
-      ? '월요일은 <b>09:30</b> 등교! 음악줄넘기는 09:30~11:00이에요.'
+      ? '월요일은 <b>오전 9:30</b> 등교! 음악줄넘기는 오전 9:30 ~ 11:00이에요.'
       : '휴원·예외 날짜는 아래 <b>📅</b> 에서 확인해요.') + '</p>';
 
     html += '</div>';
@@ -1645,7 +1681,10 @@ function renderVacation() {
       const ldays = [vacationData.days[0].label, vacationData.days[vacationData.days.length - 1].label];
       const span = ldays[0] === ldays[1] ? ldays[0] : ldays[0] + '~' + ldays[1];
       if (dayEl) dayEl.textContent = vacStartShort(startInfo) + ' 시작 · D-' + startInfo.diffDays;
-      if (classEl) classEl.textContent = '첫 수업: ' + firstItem.label + ' ' + firstItem.start + ' ' + firstItem.name;
+      if (classEl) {
+        const fc = vacEarliestClass(firstItem);
+        classEl.textContent = '첫 수업: ' + firstItem.label + ' ' + vacFormatTime(fc.start) + ' ' + fc.name;
+      }
       if (nextEl) {
         nextEl.hidden = false;
         nextEl.textContent = startInfo.diffDays === 1
